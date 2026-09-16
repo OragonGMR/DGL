@@ -1,0 +1,515 @@
+/* =========================================
+   CORE VARIABLES & RESET
+   ========================================= */
+:root {
+    --bg-color: #050505; /* Deep absolute black for Canvas contrast */
+    --text-main: #E0E0E0;
+    --text-dim: #777777;
+    --accent: #39FF14; /* Delta Green Phosphor */
+    --danger: #FF3333;
+    
+    /* Golden Ratio Base (φ = 1.618) */
+    --phi: 1.618;
+    --space-base: 1rem;
+    --space-md: calc(var(--space-base) * var(--phi));
+    --space-lg: calc(var(--space-md) * var(--phi));
+    --space-xl: calc(var(--space-lg) * var(--phi));
+    
+    --font-mono: 'JetBrains Mono', monospace;
+    --font-sans: 'Inter', sans-serif;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background-color: var(--bg-color);
+    color: var(--text-main);
+    overflow-x: hidden; /* STRICT UI: Kills horizontal drift */
+    font-family: var(--font-sans);
+    overflow-x: hidden;
+    overscroll-behavior: none;
+}
+
+/* =========================================
+   WEBGL CANVAS (The Sanity Metric)
+   ========================================= */
+.gl-layer {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    z-index: -1; 
+    pointer-events: none; /* Let clicks pass through to DOM */
+}
+
+/* =========================================
+   GLOBAL HUD
+   ========================================= */
+#global-hud {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none; /* Only allow clicks on actual buttons inside HUD */
+    z-index: 100;
+    padding: var(--space-md);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+}
+
+.hud-top-left, .hud-top-right, .hud-bottom-left {
+    position: absolute;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.hud-top-left { top: var(--space-md); left: var(--space-md); }
+.hud-top-right { top: var(--space-md); right: var(--space-md); }
+.hud-bottom-left { bottom: var(--space-md); left: var(--space-md); pointer-events: auto; }
+
+.status-indicator { color: var(--accent); }
+.status-indicator.db-status[data-sync="online"] { color: var(--accent); }
+.text-right { text-align: right; }
+/* Terminal Blinking Cursor */
+.blink {
+    color: var(--accent);
+    animation: blink-animation 1s step-start infinite;
+}
+
+@keyframes blink-animation {
+    50% { opacity: 0; }
+}
+/* =========================================
+   SCROLL & SECTIONS (The Pages)
+   ========================================= */
+#scroll-container {
+    width: 100vw;
+    /* Scroll Snapping for that cinematic, deliberate feel */
+    scroll-snap-type: y mandatory;
+    height: 100vh;
+    overflow-y: auto; /* [MODIFIED] Only shows when necessary */
+    overflow-x: hidden; /* [NEW] Strictly kills horizontal drift */
+}
+
+.terminal-section {
+    width: 100vw;
+    height: 100vh;
+    scroll-snap-align: start;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    padding: var(--space-xl);
+}
+
+
+
+.act {
+    width: 100vw;
+    height: 100vh;
+    scroll-snap-align: start;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    padding: var(--space-xl);
+}
+
+/* Golden Ratio Layout for Content */
+.golden-layout {
+    width: 100%;
+    max-width: 1400px;
+    display: grid;
+    /* Grid divided by Golden Ratio: roughly 1fr to 1.618fr */
+    grid-template-columns: 1fr var(--phi)fr;
+    gap: var(--space-lg);
+    align-items: center;
+}
+.golden-layout.reverse {
+    grid-template-columns: var(--phi)fr 1fr;
+}
+
+/* =========================================
+   TYPOGRAPHY & UI COMPONENTS
+   ========================================= */
+h1.glitch-text {
+    font-size: clamp(3rem, 8vw, 8rem);
+    font-family: var(--font-sans);
+    font-weight: 100;
+    letter-spacing: -0.05em;
+    line-height: 1;
+}
+h2 { font-family: var(--font-mono); font-weight: 400; color: var(--text-dim); font-size: 0.9rem; }
+h3 { font-size: 2rem; font-weight: 300; margin-bottom: var(--space-base); }
+p { font-size: 1rem; color: var(--text-dim); line-height: 1.6; }
+.manifesto { margin-top: var(--space-md); max-width: 400px; font-style: italic; }
+
+.sys-btn {
+    background: transparent;
+    border: 1px solid var(--text-dim);
+    color: var(--text-main);
+    font-family: var(--font-mono);
+    padding: 0.5rem 1rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-transform: uppercase;
+}
+.sys-btn:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: rgba(255, 215, 0, 0.05);
+}
+
+/* =========================================
+   ACT II: CHARACTER CREATOR TERMINAL
+   ========================================= */
+
+.dossier-workspace {
+    display: grid;
+    /* 250px for the roster on the left, remaining space for terminal on right */
+    grid-template-columns: 250px 1fr;
+    gap: var(--space-md);
+    align-items: start;
+}
+
+.dossier-roster {
+    border: 1px solid rgba(57, 255, 20, 0.2);
+    background: rgba(0, 15, 5, 0.6);
+    backdrop-filter: blur(10px);
+    font-family: var(--font-mono);
+    display: flex;
+    flex-direction: column;
+    padding: var(--space-base);
+}
+
+.roster-header {
+    color: var(--accent);
+    font-size: 0.8rem;
+    border-bottom: 1px solid rgba(57, 255, 20, 0.2);
+    padding-bottom: 0.5rem;
+    margin-bottom: 0.5rem;
+}
+
+.roster-list {
+    list-style: none;
+    min-height: 200px;
+    margin-bottom: var(--space-base);
+}
+
+.roster-item.ghost-item {
+    color: var(--text-dim);
+    font-size: 0.75rem;
+    text-align: center;
+    padding: 2rem 0;
+    font-style: italic;
+}
+
+
+.terminal-container {
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    background: rgba(0, 0, 0, 0.6);
+    backdrop-filter: blur(10px);
+    font-family: var(--font-mono);
+}
+.terminal-header {
+    display: flex;
+    justify-content: space-between;
+    padding: var(--space-base);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    color: var(--text-dim);
+    font-size: 0.8rem;
+}
+.terminal-body {
+    padding: var(--space-md);
+    min-height: 300px;
+}
+.cc-stage {
+    display: none;
+    opacity: 0;
+    transition: opacity 0.4s ease;
+}
+.cc-stage.active {
+    display: block;
+    opacity: 1;
+}
+.cc-stage h5 {
+    font-size: 1.2rem;
+    margin-bottom: 0.5rem;
+    color: var(--accent);
+}
+.terminal-footer {
+    padding: var(--space-base);
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+.full-width { width: 100%; }
+
+/* =========================================
+   ACT III: INGESTION DROP ZONE
+   ========================================= */
+.drop-zone {
+    width: 100%;
+    height: 200px;
+    border: 1px dashed var(--text-dim);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+    font-family: var(--font-mono);
+    color: var(--text-dim);
+    transition: all 0.3s ease;
+}
+.drop-zone:hover {
+    border-color: var(--text-main);
+    color: var(--text-main);
+}
+.bracket { color: var(--accent); font-size: 1.5rem; }
+
+/* =========================================
+   TACTICAL CURSOR HUD TOOLTIP ENGINE
+   ========================================= */
+[data-tooltip] {
+    cursor: help;
+}
+
+#tactical-tooltip {
+    position: fixed;
+    top: 0;
+    left: 0;
+    background: rgba(0, 15, 5, 0.95);
+    color: var(--accent);
+    border: 1px solid var(--accent);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    line-height: 1.4;
+    padding: 0.5rem 0.8rem;
+    max-width: 280px;
+    pointer-events: none;
+    z-index: 9999;
+    box-shadow: 0 0 12px rgba(57, 255, 20, 0.25);
+    white-space: normal;
+    word-break: break-word;
+    
+    /* Smooth CRT Phosphor Dissipate/Fade */
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.45s ease, visibility 0.45s ease;
+}
+
+#tactical-tooltip.visible {
+    opacity: 1;
+    visibility: visible;
+}
+
+/* =========================================
+   FORM ELEMENTS (Intake Terminal)
+   ========================================= */
+.form-group {
+    margin-top: var(--space-base);
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.form-group label {
+    font-size: 0.75rem;
+    color: var(--accent);
+    letter-spacing: 0.05em;
+}
+
+.sys-input {
+    background: rgba(0, 15, 5, 0.4);
+    border: 1px solid rgba(57, 255, 20, 0.3);
+    color: var(--text-main);
+    font-family: var(--font-mono);
+    padding: 0.75rem;
+    font-size: 0.85rem;
+    outline: none;
+    transition: all 0.3s ease;
+}
+
+.sys-input:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 8px rgba(57, 255, 20, 0.2);
+}
+
+.sys-input option {
+    background: var(--bg-color);
+    color: var(--text-main);
+}
+
+.text-area {
+    resize: vertical;
+    min-height: 60px;
+}
+
+.stat-arrays {
+    margin: var(--space-base) 0;
+    color: var(--text-dim);
+    font-size: 0.9rem;
+    line-height: 1.8;
+}
+
+.stat-arrays input[type="radio"] {
+    accent-color: var(--accent);
+    margin-right: 8px;
+}
+
+.derived-stats-grid {
+    display: flex;
+    justify-content: space-between;
+    margin-top: var(--space-base);
+    padding: var(--space-base);
+    background: rgba(0, 0, 0, 0.5);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    font-size: 0.9rem;
+}
+
+.accent-text {
+    color: var(--accent);
+    font-weight: bold;
+}
+
+/* Handler Button specific styling */
+.handler-btn {
+    border-color: rgba(57, 255, 20, 0.4);
+    color: var(--accent);
+    font-size: 0.75rem;
+    background: rgba(57, 255, 20, 0.05);
+}
+
+.handler-btn:hover:not(:disabled) {
+    background: rgba(57, 255, 20, 0.15);
+}
+
+.handler-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    border-color: var(--text-dim);
+    color: var(--text-dim);
+}
+
+/* =========================================
+   CORE STATS GRID
+   ========================================= */
+.stat-grid {
+    display: grid;
+    /* 3 columns, 2 rows for the 6 core stats */
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-top: 15px;
+}
+
+.stat-box {
+    display: flex;
+    flex-direction: column;
+    background: rgba(0, 15, 5, 0.4);
+    border: 1px solid rgba(57, 255, 20, 0.2);
+    padding: 5px;
+    text-align: center;
+}
+
+.stat-box label {
+    color: var(--accent);
+    font-size: 0.75rem;
+    margin-bottom: 5px;
+    letter-spacing: 0.1em;
+}
+
+.stat-input {
+    width: 100%;
+    text-align: center;
+    font-size: 1.2rem;
+    color: var(--text-main);
+    border-color: transparent;
+    background: rgba(0, 0, 0, 0.5);
+}
+
+.stat-input:focus {
+    border-color: var(--accent);
+}
+
+/* =========================================
+   TERMINAL SCROLLBAR & SPECIAL BTNS
+   ========================================= */
+::-webkit-scrollbar {
+    width: 8px;
+}
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+::-webkit-scrollbar-thumb {
+    background: transparent;
+    border-radius: 4px;
+}
+/* Only show the scrollbar thumb when hovering over the container */
+:hover::-webkit-scrollbar-thumb {
+    background: rgba(57, 255, 20, 0.5);
+    box-shadow: 0 0 5px rgba(57, 255, 20, 0.5);
+}
+::-webkit-scrollbar-thumb:hover {
+    background: var(--accent);
+    box-shadow: 0 0 8px var(--accent);
+}
+
+.btn-fluorescent-yellow {
+    border: 1px solid #ffea00;
+    color: #ffea00;
+    text-shadow: 0 0 5px rgba(255, 234, 0, 0.5);
+    box-shadow: inset 0 0 5px rgba(255, 234, 0, 0.2), 0 0 5px rgba(255, 234, 0, 0.2);
+    transition: all 0.2s ease;
+}
+.btn-fluorescent-yellow:hover {
+    background: rgba(255, 234, 0, 0.1);
+    box-shadow: inset 0 0 10px rgba(255, 234, 0, 0.4), 0 0 10px rgba(255, 234, 0, 0.4);
+    color: #fff;
+    border-color: #fff;
+}
+
+/* =========================================
+   PHASE 0: AUTHENTICATION GATEWAY
+   ========================================= */
+.gateway-container {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 90%;
+    max-width: 400px;
+    background: rgba(0, 15, 5, 0.85);
+    border: 1px solid rgba(57, 255, 20, 0.4);
+    padding: var(--space-lg);
+    box-shadow: 0 0 20px rgba(0, 0, 0, 0.8), inset 0 0 15px rgba(57, 255, 20, 0.05);
+    backdrop-filter: blur(10px);
+    z-index: 500; /* Above the canvas, below the HUD */
+    transition: opacity 0.5s ease, transform 0.5s ease;
+}
+
+/* Subtle breathing effect for the login box */
+@keyframes gateway-pulse {
+    0% { box-shadow: 0 0 20px rgba(0,0,0,0.8), inset 0 0 15px rgba(57,255,20,0.05); }
+    50% { box-shadow: 0 0 20px rgba(0,0,0,0.8), inset 0 0 25px rgba(57,255,20,0.15); }
+    100% { box-shadow: 0 0 20px rgba(0,0,0,0.8), inset 0 0 15px rgba(57,255,20,0.05); }
+}
+
+.gateway-container {
+    animation: gateway-pulse 4s infinite alternate ease-in-out;
+}
+
+.fade-out {
+    opacity: 0 !important;
+    pointer-events: none;
+    transform: translate(-50%, -45%); /* Slight upward drift on dismiss */
+}
+
+.fade-in {
+    opacity: 1 !important;
+}

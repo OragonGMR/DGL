@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>MAJESTIC-12 // DELTA GREEN VTT</title>
+    <link rel="stylesheet" href="style.css">
+    <!-- Fonts: Minimalist Geometric & Monospace for the Terminal vibe -->
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@100;400;700&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+
+    <!-- Cropper.js Dependencies -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.css" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.js"></script>
+</head>
+<body>
+    <!-- FIXED LAYER: WebGL Background (Isolated from DOM scroll) -->
+    <canvas id="tensor-grid" class="gl-layer"></canvas>
+
+    <!-- FIXED LAYER: Global HUD -->
+    <header id="global-hud">
+        <div class="hud-top-left">
+            <span class="status-indicator db-status" data-sync="offline">SECURE_UPLINK: OAK_TREE [OFFLINE]</span>
+            <span class="status-indicator ai-status">COGNITIVE_FILTER: ENGAGED</span>
+            <span class="status-indicator threat-level">OPSEC_PROFILE: MAXIMUM<span class="blink">_</span></span>
+        </div>
+        <div class="hud-top-right text-right">
+            <span>THE PROGRAM // VIRTUAL TERMINAL</span>
+            <span>CLEARANCE: TOP SECRET // ORCON</span>
+        </div>
+        <div class="hud-bottom-left">
+            <button id="toggle-audio" class="sys-btn">[ AUDIO OFF ]</button>
+        </div>
+    </header>
+
+    <!-- SCROLLING LAYER: The Operational Modules -->
+    <main id="scroll-container">
+
+        <!-- PHASE 0: AUTHENTICATION GATEWAY -->
+        <div id="auth-gateway" class="gateway-container">
+            <h2 style="color: var(--accent); margin-bottom: 20px; text-align: center; font-size: 1.2rem; letter-spacing: 0.2em;">MAJESTIC-12 MAINFRAME</h2>
+            <div class="form-group" style="margin-bottom: 15px;">
+                <label>OPERATIVE DESIGNATION (EMAIL)</label>
+                <input type="email" id="auth-email" class="sys-input full-width" placeholder="agent@delta-green.gov">
+            </div>
+            <div class="form-group" style="margin-bottom: 25px;">
+                <label>ENCRYPTION CIPHER (PASSWORD)</label>
+                <input type="password" id="auth-password" class="sys-input full-width" placeholder="••••••••••••">
+            </div>
+            <button id="btn-request-uplink" class="sys-btn action-btn full-width" style="padding: 15px;">[ REQUEST SECURE UPLINK ]</button>
+        </div>
+
+        <!-- OPERATIONAL NODES (HIDDEN BY DEFAULT) -->
+        <div id="operational-nodes" style="display: none; opacity: 0; transition: opacity 1s ease;">
+        
+            <!-- HERO / ENTRY -->
+            <section class="terminal-section hero-section" id="origin">
+                <div class="content-wrapper golden-layout">
+                    <div class="hero-wordmark">
+                        <h1 class="glitch-text" data-text="THE PROGRAM">THE PROGRAM</h1>
+                        <p class="manifesto">"Where computation transcends notation: Data as geometry, terror as space."</p>
+                    </div>
+                    <div class="scroll-indicator">
+                        <span>INITIATE DESCENT</span>
+                        <div class="line-drop"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PAGE 1: CAMPAIGNS -->
+            <section class="terminal-section split-section" id="section-campaigns">
+                <div class="content-wrapper golden-layout">
+                    <aside class="section-sidebar">
+                        <h2>// NODE 01</h2>
+                        <h3>CAMPAIGNS</h3>
+                        <p>Database instances currently executing. Select an active schema to sync the timeline and connect to the hybrid interpreter.</p>
+                    </aside>
+                    <article class="section-main">
+                        <ul class="operation-list">
+                            <li class="op-card" data-campaign-id="op-fulcrum">
+                                <span class="op-status active">LIVE</span>
+                                <h4>OPERATION FULCRUM</h4>
+                                <p>Template: ALICE // Handler: System</p>
+                                <button class="sys-btn action-btn">INITIALIZE PROTOCOL</button>
+                            </li>
+                        </ul>
+                    </article>
+                </div>
+            </section>
+
+            <!-- PAGE 2: AGENT CREATION -->
+            <section class="terminal-section split-section" id="section-agent-creation">
+                <div class="content-wrapper golden-layout reverse">
+                    <aside class="section-sidebar text-right">
+                        <h2>// NODE 02</h2>
+                        <h3>AGENT CREATION</h3>
+                        <p>Inject new personnel nodes into the relational schema. Strict mechanical validation (D100) enforced via database constraints.</p>
+                    </aside>
+                    <article class="section-main">
+                        <!-- NEW: Two-Pane Workspace -->
+                        <div class="dossier-workspace">
+                            
+                            <!-- Left Pane: The Roster -->
+                            <div class="dossier-roster">
+                                <div class="roster-header">
+                                    <span>[ ACTIVE ROSTER ]</span>
+                                </div>
+                                <ul class="roster-list" id="agent-roster-list">
+                                    <!-- Ghost item until DB loads characters -->
+                                    <li class="roster-item ghost-item">NO DOSSIERS FOUND</li>
+                                </ul>
+                                <button class="sys-btn action-btn full-width" id="btn-new-intake">[+ NEW INTAKE]</button>
+                            </div>
+
+                            <!-- Right Pane: Secure Terminal Intake UI -->
+                            <div id="character-creator-terminal" class="terminal-container">
+                                
+                                <!-- WORKSPACE STANDBY -->
+                                <div id="workspace-standby" style="text-align: center; padding: 100px 20px;">
+                                    <p style="color: var(--text-dim); margin-bottom: 30px; letter-spacing: 2px;">NO ACTIVE DOSSIER SELECTED. SELECT FROM ROSTER OR INITIALIZE NEW INTAKE.</p>
+                                    <button id="btn-init-intake" class="sys-btn btn-fluorescent-yellow" style="padding: 15px 30px; font-size: 1.1rem; letter-spacing: 1px;">[ + CREATE NEW CHARACTER ]</button>
+                                </div>
+
+                                <!-- THE PIPELINE (HIDDEN BY DEFAULT) -->
+                                <div id="intake-workspace" style="display: none;">
+
+                                    <!-- CROPPER MODAL OVERLAY (BIOMETRIC EXTRACTION) -->
+                                    <div id="cropper-modal" style="display: none; position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.9); z-index: 999; flex-direction: column; align-items: center; justify-content: center; backdrop-filter: blur(5px);">
+                                        <div style="width: 80%; max-width: 500px; background: rgba(0, 15, 5, 0.9); border: 1px solid var(--accent); padding: var(--space-md);">
+                                            <h5 style="color: var(--accent); margin-bottom: 10px; font-family: var(--font-mono);">[ CALIBRATING BIOMETRIC FRAMING ]</h5>
+                                            <div style="width: 100%; height: 300px; background: #000; margin-bottom: 15px;">
+                                                <img id="cropper-image" style="max-width: 100%; display: block;" src="" alt="Crop Target">
+                                            </div>
+                                            <button id="btn-crop-confirm" class="sys-btn action-btn full-width">[ CROP & CONFIRM 250x250 ]</button>
+                                        </div>
+                                    </div>
+
+
+                                    <div class="terminal-header">
+                                    <span>INTAKE_PROTOCOL_V2</span>
+                                    <span class="golden-ratio-marker">φ</span>
+                                </div>
+                                <div class="terminal-body" id="cc-stages">
+                                <!-- STAGE 1: PROFESSION -->
+                                <div class="cc-stage active" data-stage="1">
+                                    <h5>[1/4] OPERATIONAL BACKGROUND</h5>
+                                    <p class="sub-text">Select profession to inject base JSONB skill packages and dictate bond constraints.</p>
+
+                                    <!-- PERSONAL DATA BLOCK -->
+                                    <div style="border: 1px solid rgba(57, 255, 20, 0.3); padding: 20px; margin: 20px 0; background: rgba(0, 15, 5, 0.4);">
+                                        <label style="color:var(--accent); margin-bottom:15px; display:block; font-weight:bold;">// PERSONAL DATA</label>
+                                        
+                                        <div style="display: grid; grid-template-columns: 250px 1fr; gap: 20px; align-items: start;">
+                                            
+                                            <!-- Left Column: Biometrics -->
+                                            <div style="display: flex; flex-direction: column; gap: 10px;">
+                                                <div style="width: 250px; height: 250px; border: 1px solid rgba(57, 255, 20, 0.3); background: rgba(0,0,0,0.5); overflow: hidden; display: flex; align-items: center; justify-content: center;">
+                                                    <img id="portrait-preview" src="https://nltzapfwhuidmjlnjwgy.supabase.co/storage/v1/object/public/xdgl/xdgl_characters_portraits/default_male.jpg" alt="Agent Portrait" style="width: 100%; height: 100%; object-fit: cover;">
+                                                </div>
+                                                <!-- Hidden File Input triggered by Label -->
+                                                <input type="file" id="agent-portrait-upload" accept="image/png, image/jpeg" style="display: none;">
+                                                <label for="agent-portrait-upload" class="sys-btn btn-fluorescent-yellow full-width" style="text-align: center; cursor: pointer; display: block; font-size: 0.8rem; padding: 10px;">[ UPLOAD CUSTOM BIOMETRIC ]</label>
+                                            </div>
+
+                                            <!-- Right Column: Text Data -->
+                                            <div style="display: flex; flex-direction: column; gap: 15px;">
+                                                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                                                    <div>
+                                                        <label style="font-size: 0.65rem; color: var(--text-dim);">LAST NAME, FIRST NAME</label>
+                                                        <input type="text" id="agent-real-name" class="sys-input full-width" placeholder="e.g. Mulder, Fox">
+                                                    </div>
+                                                    <div>
+                                                        <label style="font-size: 0.65rem; color: var(--text-dim);">(ALIAS OR CODE NAME)</label>
+                                                        <input type="text" id="agent-code-name" class="sys-input full-width" placeholder="e.g. SPOOKY">
+                                                    </div>
+                                                </div>
+
+                                                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                                                    <div>
+                                                        <label style="font-size: 0.65rem; color: var(--text-dim);">EMPLOYER</label>
+                                                        <input type="text" id="agent-employer" class="sys-input full-width" placeholder="e.g. FBI, EPA">
+                                                    </div>
+                                                    <div>
+                                                        <label style="font-size: 0.65rem; color: var(--text-dim);">AGE & D.O.B.</label>
+                                                        <input type="text" id="agent-age" class="sys-input full-width" placeholder="e.g. 35 (10/13/1991)">
+                                                    </div>
+                                                </div>
+
+                                                <div>
+                                                    <label style="font-size: 0.65rem; color: var(--text-dim);">SEX (DICTATES DEFAULT BIOMETRICS)</label>
+                                                    <select id="agent-sex" class="sys-input full-width">
+                                                        <option value="Male" selected>Male</option>
+                                                        <option value="Female">Female</option>
+                                                    </select>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <!-- END PERSONAL DATA BLOCK -->
+
+
+                                    <div class="form-group">
+                                        <label>PROFESSIONAL TEMPLATE</label>
+                                        <select id="prof-select" class="sys-input full-width">
+                                            <option value="" disabled selected>[ SELECT PROFESSION ]</option>
+                                            <option value="anthropologist">Anthropologist or Historian</option>
+                                            <option value="computer_scientist">Computer Scientist or Engineer</option>
+                                            <option value="federal_agent">Federal Agent</option>
+                                            <option value="physician">Physician</option>
+                                            <option value="scientist">Scientist</option>
+                                            <option value="special_operator">Special Operator</option>
+                                        </select>
+                                    </div>
+
+                                    <!-- Dynamic Profession Readout Panel -->
+                                    <div id="prof-details-panel" style="display: none; margin-top: 15px; padding: 10px; border: 1px solid rgba(57, 255, 20, 0.3); background: rgba(0, 15, 5, 0.6); font-size: 0.8rem; line-height: 1.5;">
+                                        <div style="color: var(--text-dim); margin-bottom: 5px;" id="prof-desc"></div>
+                                        <div style="color: var(--accent); margin-bottom: 5px; font-weight: bold;" id="prof-bonds"></div>
+                                        <div style="color: var(--text-main);" id="prof-skills"></div>
+                                    </div>
+
+
+                                </div>
+
+                                <!-- STAGE 2: STATISTICS -->
+                                <div class="cc-stage" data-stage="2">
+                                    <h5 data-tooltip="Core attributes (3-18). Governs physical thresholds, willpower reserve, and cognitive stability.">[2/4] PSYCHOLOGICAL BASELINE</h5>
+                                    <p class="sub-text">Assign standard array metrics or initiate stochastic override.</p>
+                                    
+                                    <div class="stat-arrays">
+                                        <label><input type="radio" name="stat-array" value="13,13,12,12,11,11"> Array Alpha: 13, 13, 12, 12, 11, 11 (Well-Rounded)</label><br>
+                                        <label><input type="radio" name="stat-array" value="15,14,12,11,10,10"> Array Beta: 15, 14, 12, 11, 10, 10 (Specialized)</label><br>
+                                        <label><input type="radio" name="stat-array" value="17,14,13,10,10,8"> Array Gamma: 17, 14, 13, 10, 10, 8 (Flawed)</label>
+                                    </div>
+                                    
+                                    <button id="btn-roll-3d6" class="sys-btn action-btn full-width" style="margin: 15px 0; border-color: var(--danger); color: var(--danger);">[ OVERRIDE: INITIATE 3D6 STOCHASTIC ROLL ]</button>
+                                    
+                                    <div class="stat-grid" id="core-stats-grid">
+                                        <!-- JS will inject STR, CON, DEX, INT, POW, CHA inputs here -->
+                                    </div>
+                                    
+                                    <div class="derived-stats-grid">
+                                        <span style="cursor: help;" data-tooltip="Hit Points (Physical Health). [ CALCULATION: (STR + CON) / 2, rounded up ]">HP: <span id="derived-hp" class="accent-text">--</span></span>
+                                        <span style="cursor: help;" data-tooltip="Willpower Points (Mental Fortitude). [ CALCULATION: Equal to POW ]">WP: <span id="derived-wp" class="accent-text">--</span></span>
+                                        <span style="cursor: help;" data-tooltip="Sanity Points (Connection to Reality). [ CALCULATION: POW x 5 ]">SAN: <span id="derived-san" class="accent-text">--</span></span>
+                                        <span style="cursor: help;" data-tooltip="Breaking Point (Trauma Threshold). [ CALCULATION: SAN - POW ]">BP: <span id="derived-bp" class="accent-text">--</span></span>
+                                    </div>
+                                </div>
+
+                                <!-- STAGE 3: TRAINING & TRAUMA -->
+                                <div class="cc-stage" data-stage="3">
+                                    <h5>[3/4] SPECIALIZED TRAINING & BACKGROUND</h5>
+                                    <p class="sub-text">Allocate point-buy metrics (+20% x 8) and declare operational history.</p>
+                                    
+                                    <div class="form-group" style="margin-bottom: 15px;">
+                                        <label>OPERATIONAL HISTORY</label>
+                                        <select id="veteran-status" class="sys-input full-width">
+                                            <option value="recruit" selected>New Recruit (No Trauma)</option>
+                                            <option value="veteran">Veteran (Apply Traumatic Background)</option>
+                                        </select>
+                                    </div>
+
+                                    <div id="trauma-container" style="display: none; margin-bottom: 15px; border-left: 2px solid var(--danger); padding-left: 10px;">
+                                        <label style="color: var(--danger);">TRAUMATIC BACKGROUND (SELECT ONE)</label>
+                                        <select id="trauma-type" class="sys-input full-width">
+                                            <option value="" disabled selected>[ AWAITING SELECTION ]</option>
+                                            <option value="violence">Extreme Violence</option>
+                                            <option value="captivity">Captivity or Imprisonment</option>
+                                            <option value="hard_experience">Hard Experience</option>
+                                            <option value="unnatural">Things Man Was Not Meant to Know</option>
+                                        </select>
+                                    </div>
+                                    
+                                    <!-- ZONE A: PROFESSIONAL PREREQUISITES -->
+                                    <div id="zone-a-container" style="margin-top: 20px;">
+                                        <div id="zone-a-choices"></div>
+                                        <button id="btn-lock-zone-a" class="sys-btn action-btn full-width" style="margin-top: 15px; border-color: var(--accent); color: var(--accent);">[ CONFIRM PREREQUISITES TO UNLOCK BONUS SKILLS ]</button>
+                                    </div>
+
+                                    <!-- ZONE B: BONUS SKILL ALLOCATOR -->
+                                    <div id="zone-b-container" style="display: none; margin-top: 20px; border-top: 1px solid rgba(57, 255, 20, 0.3); padding-top: 15px;">
+                                        <label style="color: var(--accent); margin-bottom: 10px; display: block; font-weight: bold;">BONUS ALLOCATIONS REMAINING: <span id="bonus-counter">8</span></label>
+                                        <div id="zone-b-skills" style="max-height: 350px; overflow-y: auto; padding-right: 10px;">
+                                            <!-- JS will dynamically inject the full skill grid here -->
+                                        </div>
+                                    </div>
+
+                                </div>
+
+                                <!-- STAGE 4: ANCHORS & HANDLER ASSIST -->
+                                <div class="cc-stage" data-stage="4">
+                                    <h5>[4/4] PSYCHOLOGICAL ANCHORS</h5>
+                                    <p class="sub-text">Define personal relationships and driving motivations.</p>
+                                    
+                                    <div class="form-group">
+                                        <label>MOTIVATIONS (UP TO 5)</label>
+                                        <textarea id="draft-motivations" class="sys-input text-area full-width" rows="3" placeholder="Draft motivations here..."></textarea>
+                                        <button class="sys-btn handler-btn full-width" style="margin-top: 5px;" data-target="draft-motivations" data-type="MOTIVATION" data-tooltip="Transmit draft to Program Handler for clinical psychological formatting.">[ LET THE HANDLER HELP ]</button>
+                                    </div>
+
+                                    <div class="form-group" style="margin-top: 20px;">
+                                        <label>BONDS (GENERATED BASED ON PROFESSION)</label>
+                                        <div id="bonds-container">
+                                            <!-- JS will dynamically populate text areas based on profession max limit -->
+                                            <textarea id="draft-bond-1" class="sys-input text-area full-width" rows="2" placeholder="Draft Bond 1 here..."></textarea>
+                                            <button class="sys-btn handler-btn full-width" style="margin-top: 5px;" data-target="draft-bond-1" data-type="BOND" data-tooltip="Transmit draft to Program Handler for clinical psychological formatting.">[ LET THE HANDLER HELP ]</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- DYNAMIC FOOTER -->
+                            <div class="terminal-footer" style="display: flex; gap: 10px;">
+                                <button class="sys-btn action-btn" id="btn-prev-stage" style="flex: 1; display: none;">[ BACK ]</button>
+                                <button class="sys-btn action-btn" id="btn-next-stage" style="flex: 2;">[ PROCEED ]</button>
+                                <button class="sys-btn action-btn disabled" id="submit-dossier" style="flex: 2; display: none;">COMMIT DOSSIER [ENCRYPTED]</button>
+                            </div>
+                        </div>
+                        <!-- Close intake-workspace -->
+                        </div>
+                        <!-- Close Right Pane -->
+                        </div>
+                        <!-- Close Two-Pane Workspace -->
+                    </article>
+                </div>
+            </section>
+
+            <!-- PAGE 3: MODULE INGESTION -->
+            <section class="terminal-section split-section" id="section-module-ingestion">
+                <div class="content-wrapper golden-layout">
+                    <aside class="section-sidebar">
+                        <h2>// NODE 03</h2>
+                        <h3>MODULE INGESTION</h3>
+                        <p>Architecture deployment terminal. Drop structured JSON payloads to propagate new scenario templates into the database.</p>
+                    </aside>
+                    <article class="section-main">
+                        <div class="drop-zone" id="json-ingest">
+                            <span class="bracket">[</span>
+                            <span>AWAITING .JSON NODE TREE</span>
+                            <span class="bracket">]</span>
+                        </div>
+                    </article>
+                </div>
+            </section>
+
+        </div>
+
+    </main>
+    
+    <!-- TACTICAL HUD SINGLETON -->
+    <div id="tactical-tooltip"></div>
+    <!-- Scripts: Will inject Three.js / Custom Shaders / Supabase Middleware here -->
+    <script type="module" src="app.js"></script>
+</body>
+</html>
