@@ -1,0 +1,618 @@
+/*=========This code for "Interactive Widgets and Event-Triggered Animations Stylesheet"=========*/
+
+/* ==========================================================================
+   1. BASE INTERACTIVE WIDGET CONTAINER & 6-STATE OVERRIDES
+   ========================================================================== */
+
+:root {
+  --dga-w-primary: #38bdf8;
+  --dga-w-primary-hover: #7dd3fc;
+  --dga-w-bg-dark: rgba(15, 23, 42, 0.88);
+  --dga-w-border-color: rgba(56, 189, 248, 0.35);
+  --dga-w-text: #f8fafc;
+  --dga-w-muted: #94a3b8;
+  --dga-w-radius: 8px;
+  --dga-w-transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.dga_widget_root {
+  --dga-w-tint: transparent;
+  --dga-w-border: transparent;
+  --dga-w-color: inherit;
+  --dga-w-brightness: 1;
+  --dga-w-glow: none;
+  --dga-w-scale: 1;
+  --dga-w-translate-y: 0px;
+  --dga-w-opacity: 1;
+
+  position: relative;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+  color: var(--dga-w-color);
+  background-color: var(--dga-w-tint);
+  border: 1px solid var(--dga-w-border);
+  box-shadow: var(--dga-w-glow);
+  filter: brightness(var(--dga-w-brightness));
+  opacity: var(--dga-w-opacity);
+  transform: translateY(var(--dga-w-translate-y)) scale(var(--dga-w-scale));
+  transition: var(--dga-w-transition);
+}
+
+/* 6-State Visual Look Overrides */
+/* 1. Normal / Idle */
+.dga_widget_root.dga_state_idle {
+  --dga-w-scale: 1;
+  --dga-w-translate-y: 0px;
+  --dga-w-opacity: 1;
+}
+
+/* 2. Hover */
+.dga_widget_root:hover:not(.dga_widget_disabled):not(:disabled),
+.dga_widget_root.dga_state_hover {
+  --dga-w-brightness: 1.12;
+  --dga-w-translate-y: -1.5px;
+  --dga-w-glow: 0 4px 14px rgba(56, 189, 248, 0.28);
+}
+
+/* 3. Click / Pressed */
+.dga_widget_root:active:not(.dga_widget_disabled):not(:disabled),
+.dga_widget_root.dga_state_pressed {
+  --dga-w-brightness: 0.92;
+  --dga-w-scale: 0.97;
+  --dga-w-translate-y: 1.5px;
+  --dga-w-glow: 0 1px 4px rgba(0, 0, 0, 0.4);
+}
+
+/* 4. Show (Entrance transition target) */
+.dga_widget_root.dga_state_show {
+  --dga-w-opacity: 1;
+  --dga-w-scale: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+
+/* 5. Hide (Exit transition target) */
+.dga_widget_root.dga_state_hide {
+  --dga-w-opacity: 0;
+  --dga-w-scale: 0.94;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* 6. Disabled */
+.dga_widget_root.dga_widget_disabled,
+.dga_widget_root.dga_state_disabled,
+.dga_widget_root:disabled {
+  --dga-w-opacity: 0.45;
+  --dga-w-brightness: 0.75;
+  --dga-w-scale: 1;
+  --dga-w-translate-y: 0px;
+  --dga-w-glow: none;
+  cursor: not-allowed !important;
+  pointer-events: none !important;
+  filter: grayscale(0.55) brightness(0.8);
+}
+
+
+/* ==========================================================================
+   2. CONTROL-SPECIFIC LAYOUTS WITH FORGER BACKGROUND ARTWORK SUPPORT
+   ========================================================================== */
+
+/* Background canvas/art layer support inside widgets */
+.dga_widget_artwork_underlay {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.dga_widget_artwork_underlay canvas,
+.dga_widget_artwork_underlay img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.dga_widget_content {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  gap: 6px;
+}
+
+/*=========This code for "Full-Host Widget Sizing and Single-Surface Action Button"=========*/
+/* --- A. Action Button (.dga_widget_button) --- */
+.dga_widget_host {
+  padding: 0 !important;
+}
+
+.dga_widget_host > .dga_widget_root {
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+}
+
+.dga_widget_button {
+  min-width: 80px;
+  min-height: 36px;
+  padding: 6px 14px;
+  border-radius: var(--dga-w-radius);
+  background: var(--dga-w-bg-dark);
+  border: 1px solid var(--dga-w-border-color);
+  color: var(--dga-w-text);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.2px;
+  cursor: pointer;
+  text-align: center;
+}
+
+.dga_widget_host > .dga_widget_root.dga_widget_button {
+  --dga-w-tint: var(--dga-w-bg-dark);
+  --dga-w-border: var(--dga-w-border-color);
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  border-radius: inherit;
+}
+
+.dga_widget_btn_surface {
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  padding: 6px 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  background: transparent;
+  border: none;
+  border-radius: inherit;
+  color: inherit;
+  font: inherit;
+  box-sizing: border-box;
+  cursor: pointer;
+}
+
+.dga_widget_button .dga_widget_btn_icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 15px;
+  line-height: 1;
+}
+/*=========This code for "Full-Host Widget Sizing and Single-Surface Action Button"=========*/
+
+/* --- B. Dropdown Selector (.dga_widget_dropdown) --- */
+.dga_widget_dropdown {
+  min-width: 120px;
+  height: 36px;
+  border-radius: var(--dga-w-radius);
+  background: var(--dga-w-bg-dark);
+  border: 1px solid var(--dga-w-border-color);
+  color: var(--dga-w-text);
+  cursor: pointer;
+}
+
+.dga_widget_dropdown_trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  height: 100%;
+  padding: 0 10px;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.dga_widget_dropdown_label {
+  flex: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-align: start;
+}
+
+.dga_widget_dropdown_caret {
+  display: inline-block;
+  font-size: 10px;
+  color: var(--dga-w-primary);
+  transition: transform 0.2s ease;
+}
+
+.dga_widget_dropdown.dga_open .dga_widget_dropdown_caret {
+  transform: rotate(180deg);
+}
+
+.dga_widget_dropdown_menu {
+  position: absolute;
+  top: calc(100% + 4px);
+  inset-inline-start: 0;
+  min-width: 100%;
+  max-height: 200px;
+  overflow-y: auto;
+  background: #0f172a;
+  border: 1px solid #334155;
+  border-radius: 6px;
+  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.65), 0 0 12px rgba(56, 189, 248, 0.2);
+  z-index: 100;
+  display: none;
+  flex-direction: column;
+  padding: 4px;
+  scrollbar-width: thin;
+  scrollbar-color: #38bdf8 #1e293b;
+}
+
+.dga_widget_dropdown.dga_open .dga_widget_dropdown_menu {
+  display: flex;
+  animation: dgaTrigSlideDown 0.18s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.dga_widget_dropdown_item {
+  display: flex;
+  align-items: center;
+  padding: 6px 10px;
+  border-radius: 4px;
+  font-size: 12px;
+  color: #cbd5e1;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  text-align: start;
+  transition: background 0.15s ease, color 0.15s ease;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.dga_widget_dropdown_item:hover,
+.dga_widget_dropdown_item.active {
+  background: rgba(56, 189, 248, 0.18);
+  color: #38bdf8;
+  font-weight: 600;
+}
+
+/* RTL handling for Dropdowns */
+[dir="rtl"] .dga_widget_dropdown_trigger {
+  flex-direction: row-reverse;
+}
+[dir="rtl"] .dga_widget_dropdown_item {
+  text-align: right;
+}
+
+/* --- C. Toggle Switch (.dga_widget_toggle) --- */
+.dga_widget_toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  padding: 4px 6px;
+  border-radius: 20px;
+}
+
+.dga_widget_toggle_track {
+  position: relative;
+  width: 44px;
+  height: 24px;
+  background: #1e293b;
+  border: 1.5px solid #475569;
+  border-radius: 12px;
+  transition: background-color 0.25s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.25s ease;
+  display: flex;
+  align-items: center;
+  padding: 2px;
+  box-sizing: border-box;
+}
+
+.dga_widget_toggle.active .dga_widget_toggle_track,
+.dga_widget_toggle.is_checked .dga_widget_toggle_track {
+  background: #0284c7;
+  border-color: #38bdf8;
+  box-shadow: 0 0 10px rgba(56, 189, 248, 0.4);
+}
+
+.dga_widget_toggle_thumb {
+  width: 16px;
+  height: 16px;
+  background: #f8fafc;
+  border-radius: 50%;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.35);
+  transform: translateX(0);
+  transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.dga_widget_toggle.active .dga_widget_toggle_thumb,
+.dga_widget_toggle.is_checked .dga_widget_toggle_thumb {
+  transform: translateX(20px);
+  background: #ffffff;
+}
+
+[dir="rtl"] .dga_widget_toggle.active .dga_widget_toggle_thumb,
+[dir="rtl"] .dga_widget_toggle.is_checked .dga_widget_toggle_thumb {
+  transform: translateX(-20px);
+}
+
+.dga_widget_toggle_label {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--dga-w-text);
+}
+
+/* --- D. Number Counter (.dga_widget_counter) --- */
+.dga_widget_counter {
+  display: inline-flex;
+  align-items: center;
+  background: var(--dga-w-bg-dark);
+  border: 1px solid var(--dga-w-border-color);
+  border-radius: var(--dga-w-radius);
+  padding: 2px 4px;
+  gap: 2px;
+}
+
+.dga_widget_counter_btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 4px;
+  background: rgba(51, 65, 85, 0.7);
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  color: #f8fafc;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.15s ease, transform 0.1s ease;
+  padding: 0;
+  line-height: 1;
+}
+
+.dga_widget_counter_btn:hover:not(:disabled) {
+  background: #0284c7;
+  color: #ffffff;
+  border-color: #38bdf8;
+}
+
+.dga_widget_counter_btn:active:not(:disabled) {
+  transform: scale(0.92);
+  background: #0369a1;
+}
+
+.dga_widget_counter_val {
+  min-width: 32px;
+  padding: 0 6px;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: #38bdf8;
+}
+
+
+/* ==========================================================================
+   3. EVENT-TRIGGERED MOTION KEYFRAMES & TRIGGER ANIMATION CLASSES
+   ========================================================================== */
+
+/* dgaTrigPressShift: downward tactile press shift */
+@keyframes dgaTrigPressShift {
+  0% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(2px) scale(0.96); }
+  100% { transform: translateY(0) scale(1); }
+}
+
+/* dgaTrigHoverLift: subtle upward lift + accent shadow */
+@keyframes dgaTrigHoverLift {
+  0% { transform: translateY(0); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3); }
+  100% { transform: translateY(-2.5px); box-shadow: 0 6px 18px rgba(56, 189, 248, 0.35); }
+}
+
+/* dgaTrigGlowPulse: pulsing outer glow */
+@keyframes dgaTrigGlowPulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.5); }
+  50% { box-shadow: 0 0 14px 4px rgba(56, 189, 248, 0.75); }
+}
+
+/* dgaTrigPopIn: spring scale-in entrance */
+@keyframes dgaTrigPopIn {
+  0% { opacity: 0; transform: scale(0.82); }
+  65% { opacity: 1; transform: scale(1.05); }
+  100% { opacity: 1; transform: scale(1); }
+}
+
+/* dgaTrigFadeOut: smooth fade and scale exit */
+@keyframes dgaTrigFadeOut {
+  0% { opacity: 1; transform: scale(1); }
+  100% { opacity: 0; transform: scale(0.92); }
+}
+
+/* dgaTrigSlideDown: slide down entrance */
+@keyframes dgaTrigSlideDown {
+  0% { opacity: 0; transform: translateY(-12px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
+/* dgaTrigSlideUp: slide up entrance */
+@keyframes dgaTrigSlideUp {
+  0% { opacity: 0; transform: translateY(12px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
+/* dgaTrigWiggle: playful attention shake */
+@keyframes dgaTrigWiggle {
+  0%, 100% { transform: rotate(0deg); }
+  20% { transform: rotate(-5deg); }
+  40% { transform: rotate(5deg); }
+  60% { transform: rotate(-3deg); }
+  80% { transform: rotate(3deg); }
+}
+
+/* dgaTrigFlipSwitch: toggle snap bounce */
+@keyframes dgaTrigFlipSwitch {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.12, 0.9); }
+  75% { transform: scale(0.96, 1.05); }
+  100% { transform: scale(1); }
+}
+
+/* dgaTrigNumberPop: counter readout scale pop */
+@keyframes dgaTrigNumberPop {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.28); color: #7dd3fc; }
+  100% { transform: scale(1); color: #38bdf8; }
+}
+
+/* dgaTrigShakeLock: horizontal invalid shake */
+@keyframes dgaTrigShakeLock {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-5px); }
+  40% { transform: translateX(5px); }
+  60% { transform: translateX(-4px); }
+  80% { transform: translateX(4px); }
+}
+
+/* Trigger Class Bindings */
+.dga_trig_anim_press_shift { animation: dgaTrigPressShift 0.18s ease-out; }
+.dga_trig_anim_hover_lift { animation: dgaTrigHoverLift 0.22s ease-out forwards; }
+.dga_trig_anim_glow_pulse { animation: dgaTrigGlowPulse 1.2s infinite ease-in-out; }
+.dga_trig_anim_pop_in { animation: dgaTrigPopIn 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+.dga_trig_anim_fade_out { animation: dgaTrigFadeOut 0.2s ease-in forwards; }
+.dga_trig_anim_slide_down { animation: dgaTrigSlideDown 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+.dga_trig_anim_slide_up { animation: dgaTrigSlideUp 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+.dga_trig_anim_wiggle { animation: dgaTrigWiggle 0.4s ease-in-out; }
+.dga_trig_anim_flip_switch { animation: dgaTrigFlipSwitch 0.25s cubic-bezier(0.34, 1.56, 0.64, 1); }
+.dga_trig_anim_number_pop { animation: dgaTrigNumberPop 0.22s ease-out; }
+.dga_trig_anim_shake_lock { animation: dgaTrigShakeLock 0.35s ease-in-out; }
+
+/* Reduced Motion Support */
+@media (prefers-reduced-motion: reduce) {
+  .dga_widget_root,
+  .dga_widget_toggle_thumb,
+  .dga_widget_toggle_track,
+  .dga_widget_counter_btn,
+  .dga_widget_dropdown_menu {
+    transition: none !important;
+  }
+  .dga_trig_anim_press_shift,
+  .dga_trig_anim_hover_lift,
+  .dga_trig_anim_glow_pulse,
+  .dga_trig_anim_pop_in,
+  .dga_trig_anim_fade_out,
+  .dga_trig_anim_slide_down,
+  .dga_trig_anim_slide_up,
+  .dga_trig_anim_wiggle,
+  .dga_trig_anim_flip_switch,
+  .dga_trig_anim_number_pop,
+  .dga_trig_anim_shake_lock {
+    animation: none !important;
+  }
+}
+
+
+/* ==========================================================================
+   4. COMPONENT FORGER TRIGGER STATES & LIVE MINI PREVIEW
+   ========================================================================== */
+
+.dga_forger_trigger_panel {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  background: #0d121b;
+  border: 1px solid #1e293b;
+  border-radius: 8px;
+  padding: 10px 12px;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.dga_forger_trigger_header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #e2e8f0;
+}
+
+.dga_forger_trigger_tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  background: #090d15;
+  border: 1px solid #1e293b;
+  border-radius: 6px;
+  padding: 3px;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.dga_forger_trigger_tab {
+  flex: 1 1 0;
+  min-width: 50px;
+  padding: 4px 6px;
+  font-size: 11px;
+  font-weight: 600;
+  color: #94a3b8;
+  background: transparent;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  text-align: center;
+  white-space: nowrap;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.dga_forger_trigger_tab:hover {
+  color: #f1f5f9;
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.dga_forger_trigger_tab.active {
+  background: #0284c7;
+  color: #ffffff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+}
+
+.dga_forger_trigger_preview_stage {
+  position: relative;
+  min-height: 160px;
+  max-height: 280px;
+  width: 100%;
+  box-sizing: border-box;
+  background: #0b0f19 repeating-conic-gradient(#151d2e 0% 25%, #0b0f19 0% 50%) 50% / 16px 16px;
+  border: 1px solid #1e293b;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  padding: 16px;
+}
+
+.dga_forger_trigger_preview_stage canvas {
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.6);
+  border-radius: 6px;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+
+/*=========This code for "Interactive Widgets and Event-Triggered Animations Stylesheet"=========*/

@@ -1,0 +1,1024 @@
+/*=========This code for "DGA Dedicated Layer Animation Presets and Keyframes"=========*/
+
+/* 1. KEYFRAME DEFINITIONS */
+@keyframes dgaInspectFloat {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(0, calc(-1 * var(--dga-anim-travel, 3%) * var(--dga-anim-amp, 1)), 0); }
+}
+
+@keyframes dgaInspectLevitate {
+  from { transform: translateY(0) scale(1); }
+  to { transform: translateY(calc(-1 * var(--dga-anim-travel, 5%) * var(--dga-anim-amp, 1))) scale(calc(1 + var(--dga-anim-scale-boost, 0.025) * var(--dga-anim-amp, 1))); }
+}
+
+@keyframes dgaInspectBounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(calc(-1 * var(--dga-anim-travel, 8%) * var(--dga-anim-amp, 1))); }
+}
+
+@keyframes dgaInspectSway {
+  from { transform: rotate(calc(-1 * var(--dga-anim-swing, 4deg) * var(--dga-anim-amp, 1))); }
+  to { transform: rotate(calc(var(--dga-anim-swing, 4deg) * var(--dga-anim-amp, 1))); }
+}
+
+@keyframes dgaInspectOrbit {
+  from { transform: rotate(0deg) translateX(calc(var(--dga-anim-orbit-radius, 3%) * var(--dga-anim-amp, 1))) rotate(0deg); }
+  to { transform: rotate(360deg) translateX(calc(var(--dga-anim-orbit-radius, 3%) * var(--dga-anim-amp, 1))) rotate(-360deg); }
+}
+
+@keyframes dgaInspectDriftDiagonal {
+  from { transform: translate(calc(-1 * var(--dga-anim-travel, 2%) * var(--dga-anim-amp, 1)), calc(-1 * var(--dga-anim-travel, 2%) * var(--dga-anim-amp, 1))); }
+  to { transform: translate(calc(var(--dga-anim-travel, 2%) * var(--dga-anim-amp, 1)), calc(var(--dga-anim-travel, 2%) * var(--dga-anim-amp, 1))); }
+}
+
+@keyframes dgaInspectWobble {
+  0%, 100% { transform: rotate(0); }
+  25% { transform: rotate(calc(-1 * var(--dga-anim-swing, 5deg) * var(--dga-anim-amp, 1))); }
+  75% { transform: rotate(calc(var(--dga-anim-swing, 5deg) * var(--dga-anim-amp, 1))); }
+}
+
+@keyframes dgaInspectSpinSlow {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(calc(var(--dga-anim-spin-deg, 360deg) * var(--dga-anim-amp, 1))); }
+}
+
+@keyframes dgaInspectSpinReverse {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(calc(-1 * var(--dga-anim-spin-deg, 360deg) * var(--dga-anim-amp, 1))); }
+}
+
+@keyframes dgaInspectTilt3d {
+  from { transform: perspective(var(--dga-anim-perspective, 800px)) rotateY(calc(-1 * var(--dga-anim-tilt, 10deg) * var(--dga-anim-amp, 1))); }
+  to { transform: perspective(var(--dga-anim-perspective, 800px)) rotateY(calc(var(--dga-anim-tilt, 10deg) * var(--dga-anim-amp, 1))); }
+}
+
+@keyframes dgaInspectFlipY {
+  from { transform: perspective(var(--dga-anim-perspective, 800px)) rotateY(0); }
+  to { transform: perspective(var(--dga-anim-perspective, 800px)) rotateY(calc(360deg * var(--dga-anim-amp, 1))); }
+}
+
+@keyframes dgaInspectFlipX {
+  from { transform: perspective(var(--dga-anim-perspective, 800px)) rotateX(0); }
+  to { transform: perspective(var(--dga-anim-perspective, 800px)) rotateX(calc(360deg * var(--dga-anim-amp, 1))); }
+}
+
+@keyframes dgaInspectFade {
+  from { opacity: clamp(0, calc(var(--dga-inspect-opacity, 1) * (1 - var(--dga-anim-fade-floor, 0.3) * var(--dga-anim-amp, 1))), 1); }
+  to { opacity: var(--dga-inspect-opacity, 1); }
+}
+
+@keyframes dgaInspectPulse {
+  from {
+    opacity: var(--dga-inspect-opacity, 1);
+    transform: scale(1);
+  }
+  to {
+    opacity: clamp(0, calc(var(--dga-inspect-opacity, 1) * (1 - var(--dga-anim-fade-floor, 0.3) * var(--dga-anim-amp, 1))), 1);
+    transform: scale(calc(1 + var(--dga-anim-scale-boost, 0.03) * var(--dga-anim-amp, 1)));
+  }
+}
+
+@keyframes dgaInspectGlow {
+  from {
+    filter: drop-shadow(0 0 4px var(--dga-anim-glow-color, #ffbe50))
+            drop-shadow(0 0 calc(var(--dga-anim-glow-spread, 20px) * 0.3) var(--dga-anim-glow-color, #ffbe50));
+  }
+  to {
+    filter: drop-shadow(0 0 calc(var(--dga-anim-glow-spread, 20px) * 0.6 * var(--dga-anim-amp, 1)) var(--dga-anim-glow-color, #ffbe50))
+            drop-shadow(0 0 calc(var(--dga-anim-glow-spread, 20px) * 1.6 * var(--dga-anim-amp, 1)) var(--dga-anim-glow-color, #ffbe50));
+  }
+}
+
+@keyframes dgaInspectShimmer {
+  from { filter: brightness(1) contrast(1); }
+  to { filter: brightness(calc(1 + var(--dga-anim-brightness-boost, 0.12) * var(--dga-anim-amp, 1))) contrast(calc(1 + var(--dga-anim-contrast-boost, 0.05) * var(--dga-anim-amp, 1))); }
+}
+
+@keyframes dgaInspectFlicker {
+  0%, 100% { opacity: var(--dga-inspect-opacity, 1); }
+  30%, 70% { opacity: clamp(0, calc(var(--dga-inspect-opacity, 1) * (1 - var(--dga-anim-fade-floor, 0.3) * var(--dga-anim-amp, 1))), 1); }
+  45% { opacity: var(--dga-inspect-opacity, 1); }
+}
+
+@keyframes dgaInspectHeartbeat {
+  0%, 100% { transform: scale(1); }
+  20% { transform: scale(calc(1 + var(--dga-anim-scale-boost, 0.06) * var(--dga-anim-amp, 1))); }
+  35% { transform: scale(1); }
+  50% { transform: scale(calc(1 + (var(--dga-anim-scale-boost, 0.06) * 2 / 3) * var(--dga-anim-amp, 1))); }
+}
+
+@keyframes dgaInspectRipple {
+  from {
+    transform: scale(calc(1 - var(--dga-anim-scale-boost, 0.08) * var(--dga-anim-amp, 1)));
+    opacity: var(--dga-inspect-opacity, 1);
+  }
+  to {
+    transform: scale(calc(1 + var(--dga-anim-scale-boost, 0.08) * var(--dga-anim-amp, 1)));
+    opacity: 0;
+  }
+}
+
+@keyframes dgaInspectZoomPop {
+  from { transform: scale(calc(1 - var(--dga-anim-scale-boost, 0.1) * var(--dga-anim-amp, 1))); }
+  to { transform: scale(calc(1 + (var(--dga-anim-scale-boost, 0.1) * 0.5) * var(--dga-anim-amp, 1))); }
+}
+
+@keyframes dgaInspectSlideUpFade {
+  from {
+    transform: translateY(calc(var(--dga-anim-travel, 12%) * var(--dga-anim-amp, 1)));
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: var(--dga-inspect-opacity, 1);
+  }
+}
+
+@keyframes dgaInspectShake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(calc(-1 * var(--dga-anim-travel, 3%) * var(--dga-anim-amp, 1))); }
+  75% { transform: translateX(calc(var(--dga-anim-travel, 3%) * var(--dga-anim-amp, 1))); }
+}
+
+/* 2. BASE TIMING & ENVELOPE APPLICATORS */
+.dga_inspect_animated,
+.dga_inspect_fade_envelope {
+  animation-duration: var(--dga-anim-duration, 3.6s);
+  animation-delay: var(--dga-anim-delay, 0s);
+  animation-timing-function: var(--dga-anim-ease, cubic-bezier(0.42, 0, 0.58, 1));
+  animation-direction: var(--dga-anim-dir, alternate);
+  animation-iteration-count: var(--dga-anim-iter, infinite);
+  animation-fill-mode: both;
+}
+
+/* 3. PRESET CLASS BINDINGS */
+.dga_inspect_anim_float { animation-name: dgaInspectFloat; }
+.dga_inspect_anim_levitate { animation-name: dgaInspectLevitate; }
+.dga_inspect_anim_bounce { animation-name: dgaInspectBounce; }
+.dga_inspect_anim_sway { animation-name: dgaInspectSway; }
+.dga_inspect_anim_orbit { animation-name: dgaInspectOrbit; }
+.dga_inspect_anim_drift_diagonal { animation-name: dgaInspectDriftDiagonal; }
+.dga_inspect_anim_wobble { animation-name: dgaInspectWobble; }
+.dga_inspect_anim_spin_slow { animation-name: dgaInspectSpinSlow; }
+.dga_inspect_anim_spin_reverse { animation-name: dgaInspectSpinReverse; }
+.dga_inspect_anim_tilt_3d { animation-name: dgaInspectTilt3d; }
+.dga_inspect_anim_flip_y { animation-name: dgaInspectFlipY; }
+.dga_inspect_anim_flip_x { animation-name: dgaInspectFlipX; }
+.dga_inspect_anim_fade_in_out { animation-name: dgaInspectFade; }
+.dga_inspect_anim_pulse { animation-name: dgaInspectPulse; }
+.dga_inspect_anim_glow_aura { animation-name: dgaInspectGlow; }
+.dga_inspect_anim_shimmer { animation-name: dgaInspectShimmer; }
+.dga_inspect_anim_flicker { animation-name: dgaInspectFlicker; }
+.dga_inspect_anim_heartbeat { animation-name: dgaInspectHeartbeat; }
+.dga_inspect_anim_ripple_ring { animation-name: dgaInspectRipple; }
+.dga_inspect_anim_zoom_pop { animation-name: dgaInspectZoomPop; }
+.dga_inspect_anim_slide_up_fade { animation-name: dgaInspectSlideUpFade; }
+.dga_inspect_anim_shake { animation-name: dgaInspectShake; }
+
+/* 4. ACCESSIBILITY / REDUCED MOTION */
+@media (prefers-reduced-motion: reduce) {
+  .dga_inspect_animated,
+  .dga_inspect_fade_envelope {
+    animation: none !important;
+  }
+}
+
+/* 5. ANIMATION STUDIO MODAL & TABBED UI STYLES */
+#dga_forger_animation_modal {
+  pointer-events: none;
+  background: rgba(0, 0, 0, 0.45);
+}
+
+#dga_forger_animation_modal .dga_forger_dialog {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: min(960px, 96vw);
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+  padding: 12px 16px;
+  gap: 10px;
+  background: #0b0f19;
+  color: #e2e8f0;
+  border: 1px solid #0284c7;
+  border-radius: 10px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.9), 0 0 25px rgba(56, 189, 248, 0.25);
+  overflow: hidden;
+  box-sizing: border-box;
+  pointer-events: auto;
+}
+
+#dga_forger_animation_modal .dga_forger_dialog > .dga_forger_row:first-child {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 8px;
+  border-bottom: 1px solid #1e293b;
+  flex: 0 0 auto;
+  user-select: none;
+  touch-action: none;
+  cursor: grab;
+}
+
+#dga_forger_animation_modal .dga_forger_dialog > .dga_forger_row:first-child:active {
+  cursor: grabbing;
+}
+
+.dga_anim_studio_container {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.dga_anim_studio_body {
+  display: flex;
+  gap: 16px;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* LEFT COLUMN: Large Live Preview Stage & Info Card */
+.dga_anim_left_column {
+  width: 360px;
+  flex: 0 0 360px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 0;
+}
+
+.dga_anim_stage_box {
+  width: 100%;
+  height: 320px;
+  flex: 0 0 320px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  border: 1px solid #334155;
+  background-color: #0b111e;
+  background-image: linear-gradient(45deg, #162032 25%, transparent 25%),
+                    linear-gradient(-45deg, #162032 25%, transparent 25%),
+                    linear-gradient(45deg, transparent 75%, #162032 75%),
+                    linear-gradient(-45deg, transparent 75%, #162032 75%);
+  background-size: 20px 20px;
+  background-position: 0 0, 0 10px, 10px -10px, -10px 0;
+  position: relative;
+  box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.65);
+}
+
+#dga_forger_anim_envelope {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  position: relative;
+  pointer-events: none;
+}
+
+.dga_anim_stage_card {
+  background: #111827;
+  border: 1px solid #1e293b;
+  border-radius: 8px;
+  padding: 10px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 0 0 auto;
+}
+
+.dga_anim_stage_info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.dga_anim_badge {
+  display: inline-block;
+  padding: 3px 8px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #38bdf8;
+  background: rgba(56, 189, 248, 0.15);
+  border: 1px solid rgba(56, 189, 248, 0.4);
+  border-radius: 4px;
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.dga_anim_desc {
+  margin: 0;
+  font-size: 11px;
+  color: #94a3b8;
+  line-height: 1.4;
+}
+
+.dga_anim_stage_meta {
+  font-size: 11px;
+  color: #64748b;
+  border-top: 1px solid #1e293b;
+  padding-top: 6px;
+}
+
+/* RIGHT COLUMN: Controls, Tabs, Tracks, Presets, Scrubber */
+.dga_anim_right_column {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.dga_anim_panes_body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding-right: 6px;
+}
+
+/* Tab Bar */
+.dga_anim_tab_bar {
+  display: flex;
+  gap: 6px;
+  border-bottom: 1px solid #1e293b;
+  padding-bottom: 6px;
+  flex: 0 0 auto;
+}
+
+.dga_anim_tab_btn {
+  font-size: 12px;
+  font-weight: 600;
+  padding: 4px 12px;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.dga_anim_tab_btn.dga_tab_active {
+  background: #0284c7 !important;
+  color: #ffffff !important;
+  border-color: #38bdf8 !important;
+}
+
+/* Panes Body */
+.dga_anim_panes_body {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  overflow-x: hidden;
+  min-height: 0;
+  padding-right: 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.dga_anim_panes_body::-webkit-scrollbar {
+  width: 6px;
+}
+
+.dga_anim_panes_body::-webkit-scrollbar-thumb {
+  background: #334155;
+  border-radius: 3px;
+}
+
+/* Stacked Animation Tracks Manager */
+.dga_anim_tracks_manager {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  background: #0b0f19;
+  border: 1px solid #1e293b;
+  border-radius: 6px;
+  padding: 8px 10px;
+  margin-bottom: 8px;
+}
+
+.dga_anim_tracks_header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.dga_anim_tracks_title {
+  font-size: 11px;
+  font-weight: 600;
+  color: #94a3b8;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.dga_anim_tracks_count {
+  background: #1e293b;
+  color: #38bdf8;
+  border-radius: 10px;
+  padding: 1px 7px;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.dga_anim_btn_add_track {
+  background: #1e293b;
+  color: #38bdf8;
+  border: 1px solid rgba(56, 189, 248, 0.3);
+  border-radius: 4px;
+  padding: 3px 8px;
+  font-size: 11px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.dga_anim_btn_add_track:hover {
+  background: #38bdf8;
+  color: #0b0f19;
+}
+
+.dga_anim_tracks_pills_list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+
+.dga_anim_track_pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #111827;
+  border: 1px solid #334155;
+  border-radius: 5px;
+  padding: 4px 8px;
+  font-size: 11px;
+  color: #cbd5e1;
+  cursor: pointer;
+  user-select: none;
+  transition: all 0.15s ease;
+}
+
+.dga_anim_track_pill:hover {
+  border-color: #38bdf8;
+  color: #f8fafc;
+}
+
+.dga_anim_track_pill.dga_anim_track_pill_active {
+  background: rgba(56, 189, 248, 0.15);
+  border-color: #38bdf8;
+  color: #38bdf8;
+  font-weight: 600;
+  box-shadow: 0 0 8px rgba(56, 189, 248, 0.2);
+}
+
+.dga_anim_track_badge {
+  font-size: 10px;
+  opacity: 0.8;
+  background: rgba(0, 0, 0, 0.3);
+  padding: 1px 4px;
+  border-radius: 3px;
+}
+
+.dga_anim_track_del {
+  margin-left: 2px;
+  font-size: 13px;
+  line-height: 1;
+  color: #64748b;
+  cursor: pointer;
+  border-radius: 3px;
+  padding: 0 3px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.dga_anim_track_del:hover {
+  color: #ef4444;
+  background: rgba(239, 68, 68, 0.2);
+}
+
+/* Category Filter Bar */
+.dga_anim_category_bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 4px;
+}
+
+.dga_anim_cat_label {
+  font-size: 11px;
+  color: #64748b;
+  font-weight: 600;
+}
+
+.dga_anim_cat_pill {
+  padding: 3px 9px;
+  font-size: 11px;
+  border-radius: 12px;
+  background: #111827;
+  color: #94a3b8;
+  border: 1px solid #334155;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.dga_anim_cat_pill:hover {
+  background: #1e293b;
+  color: #e2e8f0;
+  border-color: #475569;
+}
+
+.dga_anim_cat_pill.dga_anim_cat_active {
+  background: #0284c7;
+  color: #ffffff;
+  border-color: #38bdf8;
+  font-weight: 600;
+}
+
+.dga_anim_row_preset {
+  margin-bottom: 6px;
+}
+
+.dga_anim_timing_grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+/* Dynamic Params Section */
+.dga_anim_dynamic_section {
+  border: 1px solid #1e3a5f;
+  background: rgba(14, 116, 144, 0.08);
+  border-radius: 6px;
+  padding: 8px;
+  margin-top: 4px;
+}
+
+.dga_anim_section_heading {
+  font-size: 11px;
+  font-weight: 700;
+  color: #38bdf8;
+  margin-bottom: 6px;
+}
+
+/* Collapsible Speed Curve & Opacity Envelope */
+.dga_anim_advanced_details {
+  border: 1px solid #1e293b;
+  border-radius: 6px;
+  background: #080c14;
+  margin-top: 6px;
+  padding: 6px 8px;
+}
+
+.dga_anim_advanced_details summary {
+  cursor: pointer;
+  font-size: 11px;
+  font-weight: 600;
+  color: #38bdf8;
+  user-select: none;
+  padding: 2px 0;
+}
+
+.dga_anim_advanced_details summary:hover {
+  color: #7dd3fc;
+}
+
+.dga_anim_curve_container {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.dga_anim_bezier_grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin-top: 4px;
+  align-items: end;
+}
+
+.dga_anim_bezier_grid label {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 10px;
+  color: #94a3b8;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.dga_anim_bezier_grid input[type="number"] {
+  width: 100% !important;
+  height: 30px !important;
+  min-height: 30px !important;
+  max-height: 30px !important;
+  font-size: 11px !important;
+  padding: 4px 6px !important;
+  box-sizing: border-box !important;
+  background: #111827 !important;
+  border: 1px solid #475569 !important;
+  border-radius: 4px !important;
+  color: #e2e8f0 !important;
+}
+
+.dga_anim_fades_grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: 4px;
+}
+
+.dga_anim_fades_grid label {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 11px;
+  color: #94a3b8;
+}
+
+/* Timeline Card */
+.dga_anim_timeline_card {
+  background: #111827;
+  border: 1px solid #1e293b;
+  border-radius: 6px;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.dga_anim_timeline_header {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.dga_anim_timeline_header strong {
+  font-size: 12px;
+  color: #f1f5f9;
+}
+
+.dga_anim_timeline_sub {
+  font-size: 10px;
+  color: #64748b;
+}
+
+.dga_anim_timeline_legend {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  color: #cbd5e1;
+  padding: 2px 4px;
+}
+
+/* Timeline Tab Track Overview */
+/* 8. AFTER EFFECTS-STYLE KEYFRAME TIMELINE ENGINE */
+.dga_timeline_container {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.dga_timeline_transport_card {
+  background: #111827;
+  border: 1px solid #1e293b;
+  border-radius: 8px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.dga_timeline_transport_top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  border-bottom: 1px solid #1e293b;
+  padding-bottom: 8px;
+}
+
+.dga_timeline_enable_label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  color: #38bdf8;
+  font-size: 13px;
+  user-select: none;
+}
+
+.dga_timeline_enable_label input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  cursor: pointer;
+  accent-color: #0284c7;
+}
+
+.dga_timeline_play_controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.dga_timeline_btn_play {
+  font-size: 11px;
+  padding: 3px 10px;
+  border-radius: 4px;
+}
+
+.dga_timeline_time_display {
+  font-family: monospace;
+  font-size: 11px;
+  color: #94a3b8;
+  background: #0b0f19;
+  border: 1px solid #334155;
+  border-radius: 4px;
+  padding: 3px 8px;
+}
+
+.dga_timeline_timing_grid {
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 8px;
+}
+
+/* Timeline Track & Scrubber */
+.dga_timeline_track_card {
+  background: #0d131f;
+  border: 1px solid #1e293b;
+  border-radius: 8px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  user-select: none;
+}
+
+.dga_timeline_track_header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-size: 11px;
+}
+
+.dga_timeline_track_title {
+  color: #38bdf8;
+  font-weight: 700;
+}
+
+.dga_timeline_track_sub {
+  color: #64748b;
+  font-size: 10px;
+}
+
+.dga_timeline_ruler {
+  display: flex;
+  justify-content: space-between;
+  font-size: 10px;
+  color: #475569;
+  padding: 0 4px;
+  font-family: monospace;
+}
+
+.dga_timeline_track_bar {
+  position: relative;
+  height: 38px;
+  background: #111827;
+  border: 1px solid #334155;
+  border-radius: 6px;
+  cursor: crosshair;
+  overflow: visible;
+  touch-action: none;
+}
+
+.dga_timeline_track_progress {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 0%;
+  background: rgba(56, 189, 248, 0.12);
+  border-right: 1px dashed rgba(56, 189, 248, 0.4);
+  pointer-events: none;
+}
+
+.dga_timeline_pins_layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.dga_timeline_kf_pin {
+  position: absolute;
+  top: 50%;
+  width: 14px;
+  height: 14px;
+  transform: translate(-50%, -50%) rotate(45deg);
+  background: #38bdf8;
+  border: 2px solid #0f172a;
+  border-radius: 2px;
+  cursor: pointer;
+  pointer-events: auto;
+  box-shadow: 0 0 6px rgba(56, 189, 248, 0.6);
+  transition: transform 0.12s ease, background 0.12s ease, border-color 0.12s ease;
+  z-index: 5;
+}
+
+.dga_timeline_kf_pin:hover {
+  transform: translate(-50%, -50%) rotate(45deg) scale(1.25);
+  background: #7dd3fc;
+}
+
+.dga_timeline_kf_pin.dga_timeline_kf_active {
+  background: #f59e0b;
+  border-color: #ffffff;
+  box-shadow: 0 0 10px rgba(245, 158, 11, 0.9);
+  transform: translate(-50%, -50%) rotate(45deg) scale(1.3);
+  z-index: 10;
+}
+
+.dga_timeline_playhead {
+  position: absolute;
+  top: -6px;
+  bottom: -6px;
+  left: 0%;
+  width: 2px;
+  background: #f43f5e;
+  pointer-events: none;
+  z-index: 20;
+  transform: translateX(-50%);
+}
+
+.dga_timeline_playhead_head {
+  width: 10px;
+  height: 10px;
+  background: #f43f5e;
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%) rotate(45deg);
+  box-shadow: 0 0 6px #f43f5e;
+}
+
+.dga_timeline_playhead_line {
+  position: absolute;
+  top: 8px;
+  bottom: 0;
+  left: 50%;
+  width: 2px;
+  transform: translateX(-50%);
+  background: #f43f5e;
+}
+
+/* Actions Toolbar */
+.dga_timeline_actions_bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.dga_timeline_actions_left,
+.dga_timeline_actions_right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.dga_timeline_btn_action {
+  font-size: 11px;
+  padding: 4px 8px;
+  border-radius: 4px;
+}
+
+.dga_timeline_btn_add_kf {
+  font-size: 11px;
+  padding: 4px 10px;
+  border-radius: 4px;
+  background: #0284c7;
+  color: #fff;
+  border: 1px solid #38bdf8;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.dga_timeline_btn_add_kf:hover {
+  background: #0369a1;
+}
+
+.dga_timeline_btn_del_kf {
+  font-size: 11px;
+  padding: 4px 10px;
+  border-radius: 4px;
+}
+
+/* Selected Keyframe Property Inspector Card */
+.dga_timeline_kf_card {
+  background: #111827;
+  border: 1px solid #0284c7;
+  border-radius: 8px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+}
+
+.dga_timeline_kf_card_header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid #1e293b;
+  padding-bottom: 6px;
+  font-size: 12px;
+}
+
+.dga_timeline_kf_tag {
+  font-size: 10px;
+  font-weight: 700;
+  color: #f59e0b;
+  background: rgba(245, 158, 11, 0.15);
+  border: 1px solid rgba(245, 158, 11, 0.4);
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+
+.dga_timeline_props_grid {
+  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+  gap: 8px;
+}
+
+.dga_timeline_glow_color_row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-top: 4px;
+  border-top: 1px solid #1e293b;
+  font-size: 11px;
+  color: #94a3b8;
+}
+
+.dga_timeline_glow_color_row label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #cbd5e1;
+}
+
+.dga_timeline_glow_color_row input[type="color"] {
+  width: 28px;
+  height: 22px;
+  padding: 0;
+  border: 1px solid #334155;
+  border-radius: 4px;
+  background: transparent;
+  cursor: pointer;
+}
+
+.dga_timeline_hint {
+  font-size: 10px;
+  color: #38bdf8;
+}
+
+/* Keyframe Animated Elements */
+.dga_inspect_timeline_animated {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  position: relative;
+  transform-origin: center center;
+  animation-fill-mode: both;
+}
+
+/* Modal Footer */
+.dga_anim_footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px solid #1e293b;
+  flex: 0 0 auto;
+  margin-top: auto;
+}
+
+/*=========This code for "DGA Dedicated Layer Animation Presets and Keyframes"=========*/

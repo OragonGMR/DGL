@@ -1,0 +1,17 @@
+/*=========This code for "Simple Table Theme Minimalist High-Contrast Surface"=========*/
+.dga_theme_simple .dga_table_viewport {
+  background: #1c242b;
+}
+
+.dga_theme_simple .dga_table_canvas_world {
+  border: 2px solid #394856;
+  box-shadow: none;
+}
+
+.dga_theme_simple {
+  --dga-chat-bg: #182026;
+  --dga-chat-text: #ffffff;
+  --dga-chat-border: #394856;
+  --dga-ptt-btn-bg: #2b5d80;
+  --dga-ptt-active-glow: 0 0 14px #5bb4f0;
+}

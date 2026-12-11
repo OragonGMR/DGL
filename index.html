@@ -1,0 +1,916 @@
+﻿<!DOCTYPE html>
+<html lang="en" dir="ltr" id="dga_html_root">
+<head>
+  <!-- //=========This code for "Document Meta and Core Stylesheets"========= -->
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>DGA - Digital Board Game Hub</title>
+  <link rel="stylesheet" href="dga_global_css/dga_main_hub.css" id="dga_css_main_hub" />
+  <link rel="stylesheet" href="dga_global_css/dga_comms_base.css" id="dga_css_comms_base" />
+  <!-- //=========This code for "Neutral base table stylesheet"========= -->
+  <link rel="stylesheet" href="dga_global_css/dga_theme_simple.css" id="dga_active_theme_stylesheet" />
+  <!-- //=========This code for "Neutral base table stylesheet"========= -->
+  <link rel="stylesheet" href="dga_global_css/dga_dev_tools.css" id="dga_css_dev_tools" />
+  <!-- //=========This code for "Dedicated layer animations stylesheet"========= -->
+  <link rel="stylesheet" href="dga_global_css/dga_layer_animations.css" id="dga_css_layer_animations" />
+  <!-- //=========This code for "Dedicated layer animations stylesheet"========= -->
+  <!-- //=========This code for "Interactive widgets and event-triggered animations stylesheet"========= -->
+  <link rel="stylesheet" href="dga_global_css/dga_widgets.css" id="dga_css_widgets" />
+  <!-- //=========This code for "Interactive widgets and event-triggered animations stylesheet"========= -->
+  <!-- //=========This code for "Game-agnostic stage cinematics and interactive team prompts stylesheet"========= -->
+  <link rel="stylesheet" href="dga_global_css/dga_stage_cinematics.css" id="dga_css_stage_cinematics" />
+  <!-- //=========This code for "Game-agnostic stage cinematics and interactive team prompts stylesheet"========= -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>window.supabase || document.write('<script src="https://unpkg.com/@supabase/supabase-js@2"><\/script>');</script>
+  <script>window.supabase || document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/supabase/2.49.1/supabase.min.js"><\/script>');</script>
+</head>
+<!-- //=========This code for "Neutral base table body"========= -->
+<body class="dga_body_root dga_theme_simple" id="dga_app_body">
+<!-- //=========This code for "Neutral base table body"========= -->
+
+  <!-- //=========This code for "Top Global Navigation Bar with Mobile Kebab Menu"========= -->
+  <header class="dga_top_navbar" id="dga_top_navbar">
+    <div class="dga_navbar_left" id="dga_navbar_left">
+      <span class="dga_brand_badge" id="dga_brand_badge">DGA</span>
+      <h1 class="dga_platform_title" id="dga_platform_title" data-dga-i18n="hub_title">Digital Board Game Hub</h1>
+      <!-- //=========This code for "Navbar In-Game Room Code and Invite Link Badge"========= -->
+      <button class="dga_btn dga_btn_room_badge dga_hidden" id="dga_navbar_room_badge" title="Click to Copy Room Invite Link">
+        <span class="dga_room_badge_code" id="dga_navbar_room_code_text">ROOM: ----</span>
+        <span class="dga_room_badge_icon">📋</span>
+      </button>
+    </div>
+
+<!-- //=========This code for "Reordered Navigation Menu with Theme at Top"========= -->
+    <div class="dga_navbar_center" id="dga_navbar_center">
+      <!-- //=========This code for "Navigation without global theme selection"========= -->
+      <!-- //=========This code for "Navigation without global theme selection"========= -->
+<!-- //=========This code for "Hidden Rulebook Button on Lobby by Default"========= -->
+      <!-- //=========This code for "Navbar Save and Sync Button and Return Controls"========= -->
+      <button class="dga_btn dga_btn_secondary dga_hidden" id="dga_btn_open_saves" data-dga-i18n="btn_saves">💾 Saves & Sync</button>
+      <!-- //=========This code for "Host-Only Navbar Reset Game Button"========= -->
+      <button class="dga_btn dga_btn_secondary dga_hidden" id="dga_btn_reset_game" data-dga-i18n="btn_reset_game">🔄 Reset Game</button>
+      <!-- //=========This code for "Host-Only Navbar Reset Game Button"========= -->
+      <button class="dga_btn dga_btn_secondary dga_hidden" id="dga_btn_return_lobby" data-dga-i18n="btn_return_lobby">Return to Lobby</button>
+      <button class="dga_btn dga_btn_secondary dga_hidden" id="dga_btn_open_rulebook" data-dga-i18n="btn_rulebook">Rulebook</button>
+<!-- //=========This code for "Navbar Account Authentication Controls"========= -->
+      <button class="dga_btn dga_btn_dev dga_hidden" id="dga_btn_toggle_dev_studio" data-dga-i18n="btn_dev_studio">Dev Studio</button>
+      <button class="dga_btn dga_btn_secondary" id="dga_btn_nav_login">🔑 Log In</button>
+      <button class="dga_btn dga_btn_secondary dga_hidden" id="dga_btn_nav_logout">🚪 Log Out</button>
+      <button class="dga_btn dga_btn_lang" id="dga_btn_lang_toggle">AR / العربية</button>
+    </div>
+
+    <div class="dga_navbar_right" id="dga_navbar_right">
+      <div class="dga_user_profile_bar" id="dga_user_profile_bar">
+        <span class="dga_user_name" id="dga_user_display_name">Guest_Player</span>
+        <span class="dga_user_credits" id="dga_user_credits_badge">0 CR</span>
+      </div>
+      <button class="dga_btn dga_btn_icon dga_btn_kebab" id="dga_btn_kebab_menu" title="Menu">⋮</button>
+    </div>
+  </header>
+
+  <!-- //=========This code for "Main Game Lobby and Filter Bar"========= -->
+  <main class="dga_lobby_container" id="dga_lobby_container">
+<!-- //=========This code for "Lobby Search Bar Autofill Protection"========= -->
+    <section class="dga_lobby_filter_bar" id="dga_lobby_filter_bar">
+      <input type="search" class="dga_text_input" id="dga_lobby_search_input" placeholder="Search games or room codes..." data-dga-i18n-placeholder="search_placeholder" autocomplete="off" autocorrect="off" spellcheck="false" name="dga_catalog_search_query" />
+      <select class="dga_select_input" id="dga_lobby_filter_mode">
+        <option value="all" data-dga-i18n="mode_all">All Modes</option>
+        <option value="coop" data-dga-i18n="mode_coop">Co-op</option>
+        <option value="competitive" data-dga-i18n="mode_competitive">Competitive</option>
+        <option value="asymmetric_1vMany" data-dga-i18n="mode_asymmetric">Asymmetric (1 vs Many)</option>
+        <option value="team" data-dga-i18n="mode_team">Team</option>
+      </select>
+      <select class="dga_select_input" id="dga_lobby_filter_players">
+        <option value="0" data-dga-i18n="players_any">Any Player Count (1-20)</option>
+        <option value="1">1+ Solo</option>
+        <option value="2">2+ Players</option>
+        <option value="4">4+ Players</option>
+        <option value="6">6+ Party (Up to 20)</option>
+      </select>
+      <label class="dga_checkbox_label" id="dga_lobby_campaign_label">
+        <input type="checkbox" id="dga_lobby_filter_campaign" />
+        <span data-dga-i18n="filter_campaign_only">Campaign Games Only</span>
+      </label>
+    </section>
+
+    <div class="dga_lobby_split_layout" id="dga_lobby_split_layout">
+      <section class="dga_catalog_section" id="dga_catalog_section">
+        <h2 class="dga_section_heading" data-dga-i18n="heading_game_catalog">Board Game Catalog</h2>
+        <div class="dga_catalog_grid" id="dga_catalog_grid"></div>
+      </section>
+
+      <aside class="dga_rooms_section" id="dga_rooms_section">
+        <!-- //=========This code for "Lobby Rooms Header with My Saves Launcher"========= -->
+        <div class="dga_rooms_header" id="dga_rooms_header">
+          <h2 class="dga_section_heading" data-dga-i18n="heading_live_rooms">Live & Waiting Rooms</h2>
+          <div class="dga_rooms_header_actions">
+            <button class="dga_btn dga_btn_secondary" id="dga_btn_lobby_saves" data-dga-i18n="btn_my_saves">💾 My Saves</button>
+            <button class="dga_btn dga_btn_primary" id="dga_btn_host_new_room" data-dga-i18n="btn_host_room">Host Room</button>
+          </div>
+        </div>
+        <div class="dga_active_rooms_list" id="dga_active_rooms_list"></div>
+      </aside>
+    </div>
+  </main>
+
+  <!-- //=========This code for "Blank-Stage Zoomable and Pannable Table Viewport"========= -->
+  <section class="dga_table_stage_wrapper dga_hidden" id="dga_table_stage_wrapper">
+    <div class="dga_atmosphere_overlay" id="dga_atmosphere_overlay"></div>
+
+    <!-- //=========This code for "Single-DOM Mobile Seat Roster"========= -->
+    <div id="dga_roster_desktop_home"><div class="dga_seats_perimeter" id="dga_seats_perimeter"></div></div>
+    <button type="button" class="dga_btn dga_mobile_roster_trigger" id="dga_mobile_roster_trigger"
+      aria-controls="dga_mobile_roster_sheet" aria-expanded="false" aria-label="Player roster">👥 [0/0]</button>
+    <section class="dga_mobile_roster_sheet dga_hidden" id="dga_mobile_roster_sheet" aria-label="Player roster">
+      <div class="dga_mobile_roster_header">
+        <strong id="dga_mobile_roster_title">Players</strong>
+        <button type="button" class="dga_btn dga_mobile_roster_pin" id="dga_mobile_roster_pin" aria-pressed="false" aria-label="Pin player roster">📌</button>
+      </div>
+      <div id="dga_mobile_roster_home"></div>
+    </section>
+    <!-- //=========This code for "Single-DOM Mobile Seat Roster"========= -->
+    <div class="dga_spectator_cheer_anchor dga_hidden" id="dga_spectator_cheer_anchor"></div>
+    <div class="dga_stage_status_hud dga_hidden" id="dga_stage_status_hud" role="status"></div>
+    <div class="dga_rng_reveal_overlay dga_hidden" id="dga_rng_reveal_overlay" role="status">
+      <div id="dga_rng_die_box" class="dga_rng_die_box"><span id="dga_rng_die_value"></span></div>
+      <span id="dga_rng_roller_label"></span>
+    </div>
+    <section class="dga_table_vote_bar dga_hidden" id="dga_table_vote_bar" aria-labelledby="dga_table_vote_title">
+      <strong id="dga_table_vote_title"></strong>
+      <div id="dga_table_vote_tallies" aria-live="polite"></div>
+      <div id="dga_table_vote_countdown"></div>
+      <div id="dga_table_vote_spectator" class="dga_hidden"></div>
+      <div class="dga_vote_actions">
+        <button type="button" class="dga_btn dga_btn_primary" id="dga_btn_vote_yes" data-dga-i18n="btn_vote_yes">Agree</button>
+        <button type="button" class="dga_btn dga_btn_secondary" id="dga_btn_vote_no" data-dga-i18n="btn_vote_no">Decline</button>
+      </div>
+    </section>
+
+<!-- //=========This code for "Compacted Collapsible Viewport and Safe Undo Controls Dock"========= -->
+    <div class="dga_viewport_controls dga_viewport_dock_collapsed" id="dga_viewport_controls">
+      <button class="dga_btn dga_btn_icon dga_viewport_dock_toggle" id="dga_btn_toggle_viewport_dock" title="Camera & Controls">🔍</button>
+      <div class="dga_viewport_dock_tray" id="dga_viewport_dock_tray">
+        <button class="dga_btn dga_btn_icon" id="dga_btn_zoom_in" title="Zoom In">+</button>
+        <button class="dga_btn dga_btn_icon" id="dga_btn_zoom_out" title="Zoom Out">-</button>
+        <!-- //=========This code for "Live camera zoom percentage indicator"========= -->
+        <span id="dga_viewport_zoom_pct" style="font-size:11px;font-weight:700;color:#38bdf8;min-width:38px;text-align:center;user-select:none;" title="Current Camera Zoom">100%</span>
+        <!-- //=========This code for "Live camera zoom percentage indicator"========= -->
+        <!-- //=========This code for "Table rotation controls"========= -->
+        <button class="dga_btn dga_btn_icon" id="dga_btn_rotate_left" title="Rotate Table Left 90°">↺ 90°</button>
+        <button class="dga_btn dga_btn_icon" id="dga_btn_rotate_right" title="Rotate Table Right 90°">↻ 90°</button>
+        <!-- //=========This code for "Table rotation controls"========= -->
+        <button class="dga_btn dga_btn_icon" id="dga_btn_zoom_reset" title="Reset Camera" data-dga-i18n="btn_reset_cam">Reset</button>
+        <button class="dga_btn dga_btn_secondary" id="dga_btn_safe_undo" disabled data-dga-i18n="btn_safe_undo">Undo Step</button>
+      </div>
+    </div>
+
+    <!-- Floating Ghost Preview Confirm / Cancel Prompt -->
+    <div class="dga_ghost_confirm_bar dga_hidden" id="dga_ghost_confirm_bar">
+      <span class="dga_ghost_prompt_text" id="dga_ghost_prompt_text" data-dga-i18n="ghost_confirm_move">Confirm target placement?</span>
+      <button class="dga_btn dga_btn_primary" id="dga_btn_ghost_confirm" data-dga-i18n="btn_confirm">Confirm</button>
+      <button class="dga_btn dga_btn_danger" id="dga_btn_ghost_cancel" data-dga-i18n="btn_cancel">Cancel</button>
+    </div>
+
+    <!-- Pannable & Zoomable Table World -->
+    <div class="dga_table_viewport" id="dga_table_viewport">
+      <div class="dga_table_canvas_world" id="dga_table_canvas_world">
+        <div class="dga_zone_map_surface" id="dga_zone_map_surface"></div>
+        <div class="dga_zone_decks_and_pools" id="dga_zone_decks_and_pools"></div>
+        <div class="dga_zone_active_playmat" id="dga_zone_active_playmat"></div>
+        <!-- //=========This code for "Spatial table seat anchors"========= -->
+        <div class="dga_seat_anchors_layer" id="dga_table_seat_anchors_layer"></div>
+        <!-- //=========This code for "Spatial table seat anchors"========= -->
+      </div>
+    </div>
+    <!-- //=========This code for "Screen-pinned HUD overlay layer"========= -->
+    <div class="dga_hud_screen_layer" id="dga_hud_screen_layer" style="position:absolute;inset:0;pointer-events:none;z-index:45;overflow:hidden;"></div>
+    <!-- //=========This code for "Screen-pinned HUD overlay layer"========= -->
+
+    <!-- //=========This code for "CAD Save Toast HUD and Hidden Legacy Log Panel"========= -->
+    <div class="dga_cad_save_toast dga_hidden" id="dga_cad_save_toast">💾 Table Layout Saved to Catalog</div>
+
+    <aside class="dga_action_log_panel dga_hidden" id="dga_action_log_panel" style="display:none !important;">
+      <div class="dga_action_log_header" id="dga_action_log_header">
+        <span data-dga-i18n="heading_action_log">Action Event Log</span>
+        <button class="dga_btn_mini" id="dga_btn_toggle_log">_</button>
+      </div>
+      <ul class="dga_action_log_list" id="dga_action_log_list"></ul>
+    </aside>
+
+    <!-- Collapsible Mobile Hand Drawer -->
+    <section class="dga_mobile_hand_drawer" id="dga_mobile_hand_drawer">
+      <div class="dga_hand_drawer_toolbar" id="dga_hand_drawer_toolbar">
+<!-- //=========This code for "Hand Drawer CAD Inspector Launcher Button"========= -->
+        <button class="dga_btn dga_btn_secondary" id="dga_btn_toggle_hand" data-dga-i18n="btn_toggle_hand">My Hand (0)</button>
+<!-- //=========This code for "Hand Drawer Leave Seat Button and Controls"========= -->
+        <button class="dga_btn dga_btn_secondary dga_hidden" id="dga_btn_leave_seat">🚶 Leave Seat</button>
+        <button class="dga_btn dga_btn_dev dga_hidden" id="dga_btn_dev_cad_launcher" title="Table Layout CAD Inspector (V)" data-dga-i18n="layout_cad">🛠️ Layout CAD</button>
+        <!-- //=========This code for "Hand drawer Dev Studio launcher"========= -->
+        <button class="dga_btn dga_btn_dev dga_hidden" id="dga_btn_hand_dev_studio" data-dga-i18n="btn_dev_studio" title="Open Developer Studio">Dev Studio</button>
+        <!-- //=========This code for "Hand drawer Dev Studio launcher"========= -->
+      </div>
+      <div class="dga_player_hand_cards" id="dga_player_hand_cards"></div>
+    </section>
+  </section>
+
+  <!-- //=========This code for "Unified Table Comms Drawer and Floating Launcher UI"========= -->
+  <aside class="dga_chat_wrapper" id="dga_chat_wrapper">
+    <div class="dga_comms_lock_banner dga_hidden" id="dga_comms_lock_banner" data-dga-i18n="comms_silence_active">Silence Mode Active - Talking Locked</div>
+
+    <button class="dga_floating_comms_btn" id="dga_floating_comms_btn" title="Table Comms (💬) / Hold T to Talk">💬</button>
+
+    <div class="dga_chat_drawer dga_chat_collapsed dga_hidden" id="dga_chat_drawer">
+      <div class="dga_chat_header" id="dga_chat_header">
+        <span class="dga_chat_header_title" data-dga-i18n="heading_table_chat">Table Comms</span>
+        <div class="dga_chat_filter_tabs" id="dga_chat_filter_tabs">
+          <button class="dga_chat_filter_btn dga_chat_filter_active" data-filter="all">All</button>
+          <button class="dga_chat_filter_btn" data-filter="chat">Chat</button>
+          <button class="dga_chat_filter_btn" data-filter="logs">Logs</button>
+        </div>
+        <!-- //=========This code for "Comms Header Cheer Control"========= -->
+        <div class="dga_chat_cheer_group">
+          <button type="button" class="dga_btn dga_btn_secondary" id="dga_btn_toggle_cheer_tray" aria-controls="dga_cheer_quick_tray" aria-expanded="false" aria-label="Cheer" title="Cheer">🎉</button>
+          <div class="dga_cheer_quick_tray dga_hidden" id="dga_cheer_quick_tray"></div>
+        </div>
+        <label class="dga_chat_pin_label" id="dga_chat_pin_label" title="Keep Window Open">
+          <input type="checkbox" id="dga_chat_chk_pin" />
+          <span>📌</span>
+        </label>
+        <button class="dga_btn_mini" id="dga_btn_toggle_chat_drawer" title="Close Comms">✖</button>
+      </div>
+      <div class="dga_chat_messages_list" id="dga_chat_messages_list"></div>
+      <div class="dga_chat_controls" id="dga_chat_controls">
+        <select class="dga_select_input dga_chat_whisper_select" id="dga_chat_whisper_select">
+          <option value="all" data-dga-i18n="chat_to_all">To: All Players</option>
+        </select>
+        <div class="dga_chat_input_row" id="dga_chat_input_row">
+          <input type="text" class="dga_text_input" id="dga_chat_input" placeholder="Type message..." data-dga-i18n-placeholder="chat_input_placeholder" />
+          <button type="button" class="dga_chat_header_mic" id="dga_chat_header_mic" title="Hold to Talk (PTT)" aria-label="Hold to talk">🎙️</button>
+          <button class="dga_btn dga_btn_primary" id="dga_btn_send_chat" data-dga-i18n="btn_send">Send</button>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <button class="dga_btn_ptt_walkie dga_hidden" id="dga_btn_ptt_walkie" data-dga-i18n="btn_ptt_hold" style="display:none !important;">HOLD TO TALK (PTT)</button>
+
+  <!-- //=========This code for "HD Card Close-Up Inspection Lightbox"========= -->
+  <div class="dga_modal_backdrop dga_hidden" id="dga_card_inspect_modal">
+    <div class="dga_card_inspect_dialog" id="dga_card_inspect_dialog">
+      <div class="dga_card_inspect_canvas_Slot" id="dga_card_inspect_canvas_slot"></div>
+      <div class="dga_card_inspect_subzones" id="dga_card_inspect_subzones"></div>
+      <button class="dga_btn dga_btn_secondary" id="dga_btn_close_card_inspect" data-dga-i18n="btn_close">Close</button>
+    </div>
+  </div>
+
+  <!-- //=========This code for "Searchable and Filterable Rulebook Modal"========= -->
+  <div class="dga_modal_backdrop dga_hidden" id="dga_rulebook_modal">
+    <div class="dga_modal_window" id="dga_rulebook_window">
+      <div class="dga_modal_header" id="dga_rulebook_header">
+        <h2 data-dga-i18n="heading_rulebook">Interactive Rulebook</h2>
+        <button class="dga_btn dga_btn_danger" id="dga_btn_close_rulebook">X</button>
+      </div>
+<!-- //=========This code for "Multi-Booklet Toolbar and Split Glossary Rulebook Layout"========= -->
+      <div class="dga_rulebook_toolbar" id="dga_rulebook_toolbar">
+        <select class="dga_select_input" id="dga_rulebook_booklet_filter">
+          <option value="all">All Booklets</option>
+        </select>
+        <select class="dga_select_input" id="dga_rulebook_category_filter">
+          <option value="all" data-dga-i18n="rule_cat_all">All Categories</option>
+          <option value="setup" data-dga-i18n="rule_cat_setup">Setup</option>
+          <option value="movement" data-dga-i18n="rule_cat_movement">Movement</option>
+          <option value="combat" data-dga-i18n="rule_cat_combat">Combat & Tests</option>
+        </select>
+        <input type="text" class="dga_text_input" id="dga_rulebook_search" placeholder="Search rules, keywords or terms..." data-dga-i18n-placeholder="rulebook_search_placeholder" />
+      </div>
+
+      <div class="dga_rulebook_split_layout" id="dga_rulebook_split_layout">
+        <!-- Left Pane: Alphabetical & Section Glossary Index -->
+        <aside class="dga_rulebook_glossary_pane" id="dga_rulebook_glossary_pane">
+          <div class="dga_rulebook_glossary_header">
+            <span>📑 Subject & Term Index</span>
+            <span class="dga_rulebook_glossary_count" id="dga_rulebook_glossary_count">0</span>
+          </div>
+          <div class="dga_rulebook_glossary_list" id="dga_rulebook_glossary_list"></div>
+        </aside>
+
+        <!-- Right Pane: Continuous Article Reading Stream -->
+        <main class="dga_rulebook_reading_pane" id="dga_rulebook_reading_pane">
+          <div class="dga_rulebook_content_list" id="dga_rulebook_content_list"></div>
+        </main>
+      </div>
+    </div>
+  </div>
+
+  <!-- //=========This code for "Developer Mode Studio Overlay"========= -->
+  <div class="dga_modal_backdrop dga_hidden" id="dga_dev_studio_modal">
+    <div class="dga_modal_window dga_dev_studio_window" id="dga_dev_studio_window">
+      <!-- //=========This code for "Two-Row Dev Studio Header Layout"========= -->
+      <div class="dga_modal_header dga_dev_header_two_row" id="dga_dev_studio_header">
+        <div class="dga_dev_header_top_row">
+          <h2>DGA Developer Mode Studio</h2>
+          <div class="dga_dev_game_context_box">
+            <label for="dga_dev_select_game">Target Game:</label>
+            <select class="dga_select_input" id="dga_dev_select_game">
+              <option value="global">Global (Platform Wide)</option>
+            </select>
+          </div>
+          <button class="dga_btn dga_btn_danger" id="dga_btn_close_dev_studio">X</button>
+        </div>
+        <!-- //=========This code for "Dev Studio reordered navigation"========= -->
+        <div class="dga_dev_tab_bar" id="dga_dev_tab_bar">
+          <button class="dga_btn dga_dev_tab_btn dga_tab_active" data-dga-dev-tab="catalog_manager">1. Catalog &amp; Expansions</button>
+          <button class="dga_btn dga_dev_tab_btn" data-dga-dev-tab="card_creator">2. Component Forger</button>
+          <!-- //=========This code for "Rename Dev Studio Tab 3 to Rulebook"========= -->
+          <button class="dga_btn dga_dev_tab_btn" data-dga-dev-tab="dictionary">3. Rulebook</button>
+          <!-- //=========This code for "Rename Dev Studio Tab 3 to Rulebook"========= -->
+          <button class="dga_btn dga_dev_tab_btn" data-dga-dev-tab="upload_queue">4. Asset Storage</button>
+          <button class="dga_btn dga_dev_tab_btn" data-dga-dev-tab="layout_inspector">5. Table Layout &amp; CAD</button>
+          <!-- //=========This code for "Logic Forger Tab Button in Dev Studio"========= -->
+          <button class="dga_btn dga_dev_tab_btn" data-dga-dev-tab="logic_forger">6. Logic Forger</button>
+          <!-- //=========This code for "Logic Forger Tab Button in Dev Studio"========= -->
+        </div>
+        <!-- //=========This code for "Dev Studio reordered navigation"========= -->
+      </div>
+
+      <!-- Tab 1: Visual Card Creator Module -->
+      <!-- //=========This code for "Dev Studio default catalog panel visibility"========= -->
+      <div class="dga_dev_tab_panel dga_hidden" id="dga_dev_tab_card_creator">
+      <!-- //=========This code for "Dev Studio default catalog panel visibility"========= -->
+        <div class="dga_dev_split_pane">
+          <div class="dga_dev_form_column">
+            <h3>Template Layer Stack & Text Zones</h3>
+            <input type="text" class="dga_text_input" id="dga_dev_tpl_id" placeholder="Template ID (e.g., dga_arkham_tpl_event)" />
+            <input type="text" class="dga_text_input" id="dga_dev_tpl_game_id" placeholder="Game ID (e.g., dga_arkham)" />
+            <textarea class="dga_textarea_input" id="dga_dev_tpl_layers_json" rows="5" placeholder="Layer Stack JSONB Config"></textarea>
+            <textarea class="dga_textarea_input" id="dga_dev_tpl_textzones_json" rows="5" placeholder="Text Zones & Sub-Zones JSONB Config"></textarea>
+            <div class="dga_dev_btn_row">
+              <button class="dga_btn dga_btn_secondary" id="dga_btn_dev_preview_card">Preview Dynamic Card</button>
+              <button class="dga_btn dga_btn_primary" id="dga_btn_dev_save_template">Save Template to DB</button>
+            </div>
+          </div>
+          <div class="dga_dev_preview_column" id="dga_dev_card_preview_mount"></div>
+        </div>
+      </div>
+
+      <!-- Tab 2: Playmat & Table Coordinate Inspector -->
+      <div class="dga_dev_tab_panel dga_hidden" id="dga_dev_tab_layout_inspector">
+        <h3>Playmat & Table Coordinate Inspector</h3>
+        <p>Enable live table dragging to reposition decks, token pools, and playmat slots on the active table stage.</p>
+        <div class="dga_dev_btn_row">
+          <!-- //=========This code for "Dev Studio Tab 5 Direct Layout CAD Launcher Button"========= -->
+          <button class="dga_btn dga_btn_primary" id="dga_btn_dev_open_table_cad">🛠️ Open Table in Layout CAD Mode</button>
+          <!-- //=========This code for "Dev Studio Tab 5 Direct Layout CAD Launcher Button"========= -->
+          <button class="dga_btn dga_btn_secondary" id="dga_btn_dev_toggle_drag_inspector">Toggle Table Drag Inspector</button>
+          <button class="dga_btn dga_btn_primary" id="dga_btn_dev_save_layout_coords">Save Coordinates to Catalog</button>
+        </div>
+        <textarea class="dga_textarea_input" id="dga_dev_layout_json_output" rows="10" readonly></textarea>
+      </div>
+
+      <!-- Tab 3: Smart Batch Upload Queue -->
+      <div class="dga_dev_tab_panel dga_hidden" id="dga_dev_tab_upload_queue">
+        <h3>Smart Batch Upload Queue (DGA Master Bucket & JSON Tickets)</h3>
+        <div class="dga_dev_upload_controls">
+          <input type="text" class="dga_text_input" id="dga_dev_upload_game_slug" placeholder="Target Game ID (e.g., dga_themind)" />
+          <input type="file" id="dga_dev_upload_files_input" multiple />
+          <textarea class="dga_textarea_input" id="dga_dev_json_ticket_input" rows="6" placeholder="Paste Bilingual JSON Ticket for Cards, Tokens, Playmats, or Rules..."></textarea>
+          <button class="dga_btn dga_btn_primary" id="dga_btn_dev_run_upload_queue">Validate & Process Upload Queue</button>
+        </div>
+        <ul class="dga_dev_upload_log" id="dga_dev_upload_log"></ul>
+
+        <!-- //=========This code for "Subfolder Asset Explorer and File Inspector Subsystem"========= -->
+        <section class="dga_dev_asset_explorer" id="dga_dev_asset_explorer">
+          <div class="dga_dev_explorer_header">
+            <h4 class="dga_dev_subheading">📁 Subfolder Asset Explorer (<span id="dga_explorer_folder_label">/card_art/</span>)</h4>
+            <!-- //=========This code for "Asset explorer folder viewer"========= -->
+            <select id="dga_dev_explorer_folder" class="dga_select_input" aria-label="Explorer subfolder"></select>
+            <!-- //=========This code for "Asset explorer folder viewer"========= -->
+            <button class="dga_btn_mini" id="dga_btn_refresh_explorer" title="Refresh storage file list">🔄 Refresh</button>
+          </div>
+
+          <div class="dga_dev_explorer_split">
+            <!-- Left Column: Search Filter, Multi-Select Batch Actions & File List -->
+            <div class="dga_dev_explorer_left">
+              <div class="dga_dev_explorer_search_bar">
+                <input type="text" class="dga_text_input" id="dga_dev_explorer_filter_input" placeholder="🔍 Filter files by name..." />
+              </div>
+              <div class="dga_dev_explorer_batch_bar">
+                <label class="dga_checkbox_label" style="font-size: 11px;">
+                  <input type="checkbox" id="dga_dev_chk_select_all" />
+                  <span>Select All</span>
+                </label>
+                <div class="dga_dev_batch_actions">
+                  <select class="dga_select_input" id="dga_dev_select_batch_move_dest" style="padding: 2px 4px; font-size: 11px;"></select>
+                  <button class="dga_btn_mini" id="dga_btn_batch_move" title="Move checked files to selected subfolder">Move</button>
+                  <button class="dga_btn_mini" id="dga_btn_batch_delete" style="background:#7f1d1d; color:#fca5a5; border-color:#991b1b;" title="Delete checked files">Delete</button>
+                </div>
+              </div>
+              <div class="dga_dev_file_list_container" id="dga_dev_file_list_container">
+                <div class="dga_dev_empty_state" id="dga_dev_file_list_empty">No files found in this subfolder.</div>
+              </div>
+            </div>
+
+            <!-- Right Column: Visual Preview, Rename, Move & Delete HUD -->
+            <div class="dga_dev_explorer_right" id="dga_dev_explorer_preview_pane">
+              <div class="dga_dev_preview_card_holder" id="dga_dev_asset_preview_holder">
+                <div class="dga_dev_preview_placeholder" id="dga_dev_asset_preview_placeholder">Select a file to inspect</div>
+                <img id="dga_dev_asset_preview_img" class="dga_hidden" alt="Asset Preview" />
+              </div>
+              <div class="dga_dev_asset_details" id="dga_dev_asset_details">
+                <div class="dga_dev_prop_row">
+                  <span class="dga_dev_prop_name">Name:</span>
+                  <input type="text" class="dga_text_input" id="dga_dev_input_rename_file" placeholder="Select file..." disabled />
+                  <button class="dga_btn_mini" id="dga_btn_rename_single" disabled>Rename</button>
+                </div>
+                <div class="dga_dev_prop_row">
+                  <span class="dga_dev_prop_name">Move:</span>
+                  <select class="dga_select_input" id="dga_dev_select_move_dest" disabled></select>
+                  <button class="dga_btn_mini" id="dga_btn_move_single" disabled>Move</button>
+                </div>
+                <div class="dga_dev_prop_row" style="justify-content: space-between; margin-top: 4px;">
+                  <span id="dga_dev_selected_file_meta" style="font-size: 11px; color: #94a3b8;">-</span>
+                  <button class="dga_btn_mini" id="dga_btn_delete_single" style="background:#7f1d1d; color:#fca5a5; border-color:#991b1b;" disabled>🗑️ Delete File</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- Tab 3: Interactive Rulebook Manager -->
+      <!-- //=========This code for "Remove Safety Translation Dictionary markup from Tab 3"========= -->
+      <div class="dga_dev_tab_panel dga_hidden" id="dga_dev_tab_dictionary"></div>
+      <!-- //=========This code for "Remove Safety Translation Dictionary markup from Tab 3"========= -->
+
+      <!-- //=========This code for "Logic Forger Tab Panel Host in Dev Studio"========= -->
+      <div class="dga_dev_tab_panel dga_hidden" id="dga_dev_tab_logic_forger"></div>
+      <!-- //=========This code for "Logic Forger Tab Panel Host in Dev Studio"========= -->
+
+      <!-- Tab 5: Catalog & Global Stats Manager -->
+      <!-- //=========This code for "Dev Studio default catalog panel visibility"========= -->
+      <div class="dga_dev_tab_panel" id="dga_dev_tab_catalog_manager">
+      <!-- //=========This code for "Dev Studio default catalog panel visibility"========= -->
+<!-- //=========This code for "Catalog Manager Header with Inline Help Button and View JSON Action"========= -->
+        <div class="dga_dev_cat_header_bar">
+          <div class="dga_dev_cat_status_wrap">
+            <h3 id="dga_dev_cat_heading">Game Catalog Manager</h3>
+            <button class="dga_btn dga_btn_icon dga_dev_cat_help_inline_btn" id="dga_btn_dev_catalog_help" title="Catalog Manager Documentation & Guide (?)">?</button>
+            <!-- //=========This code for "Default global catalog scope"========= -->
+            <span class="dga_dev_cat_badge" id="dga_dev_cat_active_badge">Scope: Global (Register New)</span>
+            <!-- //=========This code for "Default global catalog scope"========= -->
+          </div>
+          <div class="dga_dev_cat_actions">
+            <button class="dga_btn dga_btn_secondary" id="dga_btn_dev_catalog_view_json" title="View raw catalog JSON payload in floating window">🔍 View JSON Payload</button>
+            <!-- //=========This code for "Catalog registration reset and delete actions"========= -->
+            <button class="dga_btn dga_btn_secondary" id="dga_btn_dev_catalog_new">+ Register New Game (Reset Fields)</button>
+            <button class="dga_btn dga_btn_danger" id="dga_btn_dev_delete_catalog" type="button" disabled>🗑️ Delete Catalog</button>
+            <button class="dga_btn dga_btn_primary" id="dga_btn_dev_save_catalog">💾 Save to Catalog</button>
+            <!-- //=========This code for "Catalog registration reset and delete actions"========= -->
+          </div>
+        </div>
+
+        <div class="dga_dev_catalog_grid_form">
+          <!-- Col 1: Identification & Names -->
+          <div class="dga_dev_cat_col">
+            <label class="dga_dev_field_label" for="dga_dev_cat_game_id">Game ID (Slug, PK):</label>
+            <input type="text" class="dga_text_input" id="dga_dev_cat_game_id" placeholder="e.g. dga_arkham" />
+
+            <div class="dga_dev_cat_toggle_row">
+              <label class="dga_checkbox_label">
+                <input type="checkbox" id="dga_dev_cat_is_published" checked />
+                <span>Published in Lobby</span>
+              </label>
+              <label class="dga_checkbox_label">
+                <input type="checkbox" id="dga_dev_cat_supports_campaign" />
+                <span>Supports Campaign</span>
+              </label>
+            </div>
+
+            <label class="dga_dev_field_label" for="dga_dev_cat_title_en">Title (English):</label>
+            <input type="text" class="dga_text_input" id="dga_dev_cat_title_en" placeholder="English Game Title" />
+
+            <label class="dga_dev_field_label" for="dga_dev_cat_title_ar">Title (Arabic):</label>
+            <input type="text" class="dga_text_input" id="dga_dev_cat_title_ar" placeholder="عنوان اللعبة بالعربية" dir="rtl" />
+
+            <label class="dga_dev_field_label" for="dga_dev_cat_desc_en">Description (English):</label>
+            <textarea class="dga_textarea_input" id="dga_dev_cat_desc_en" rows="3" placeholder="Overview and premise in English..."></textarea>
+
+            <label class="dga_dev_field_label" for="dga_dev_cat_desc_ar">Description (Arabic):</label>
+            <textarea class="dga_textarea_input" id="dga_dev_cat_desc_ar" rows="3" placeholder="وصف وقصة اللعبة بالعربية..." dir="rtl"></textarea>
+          </div>
+
+          <!-- Col 2: Assets, Rules & Parameters -->
+          <div class="dga_dev_cat_col">
+            <label class="dga_dev_field_label" for="dga_dev_cat_cover_url">Cover Image URL / Path:</label>
+            <input type="text" class="dga_text_input" id="dga_dev_cat_cover_url" placeholder="https://... or filename" />
+
+            <label class="dga_dev_field_label" for="dga_dev_cat_manifest_path">Manifest Path:</label>
+            <input type="text" class="dga_text_input" id="dga_dev_cat_manifest_path" placeholder="dga_games/dga_<slug>/dga_<slug>_manifest.json" />
+
+            <!-- //=========This code for "Catalog game mode without theme selector"========= -->
+              <div class="dga_dev_cat_field_half">
+                <label class="dga_dev_field_label" for="dga_dev_cat_game_mode">Game Mode:</label>
+                <select class="dga_select_input" id="dga_dev_cat_game_mode">
+                  <option value="coop">Cooperative</option>
+                  <option value="competitive">Competitive</option>
+                  <option value="asymmetric_1vMany">Asymmetric (1vMany)</option>
+                  <option value="team">Team</option>
+                </select>
+              </div>
+            <!-- //=========This code for "Catalog game mode without theme selector"========= -->
+
+            <div class="dga_dev_cat_row_pair">
+              <div class="dga_dev_cat_field_half">
+                <label class="dga_dev_field_label" for="dga_dev_cat_ai_tier">AI Automation Tier:</label>
+                <select class="dga_select_input" id="dga_dev_cat_ai_tier">
+                  <option value="local_rules">Local Rules AI</option>
+                  <option value="edge_secret">Edge Secret AI</option>
+                  <option value="llm_agent">LLM Agent AI</option>
+                  <option value="hybrid">Hybrid</option>
+                </select>
+              </div>
+              <div class="dga_dev_cat_field_half">
+                <label class="dga_dev_field_label" for="dga_dev_cat_host_credits">Host Cost (CR):</label>
+                <input type="number" class="dga_text_input" id="dga_dev_cat_host_credits" min="0" value="0" />
+              </div>
+            </div>
+
+<!-- //=========This code for "Normalized Dev Studio Tab 5 Form Tree and Clean Boundary"========= -->
+                <div class="dga_dev_cat_row_pair">
+                  <div class="dga_dev_cat_field_half">
+                    <label class="dga_dev_field_label" for="dga_dev_cat_min_players">Min Players:</label>
+                    <input type="number" class="dga_text_input" id="dga_dev_cat_min_players" min="1" max="20" value="1" />
+                  </div>
+                  <div class="dga_dev_cat_field_half">
+                    <label class="dga_dev_field_label" for="dga_dev_cat_max_players">Max Players (1-20):</label>
+                    <input type="number" class="dga_text_input" id="dga_dev_cat_max_players" min="1" max="20" value="4" />
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  <!-- //=========This code for "Catalog Manager Documentation and Schema Guide Modal"========= -->
+  <div class="dga_modal_backdrop dga_hidden" id="dga_dev_catalog_guide_modal">
+    <div class="dga_modal_window dga_dev_guide_window" id="dga_dev_catalog_guide_window">
+      <div class="dga_modal_header">
+        <h2>Game Catalog Manager Documentation & Schema Guide</h2>
+        <button class="dga_btn dga_btn_danger" id="dga_btn_close_catalog_guide">X</button>
+      </div>
+      <div class="dga_dev_guide_content">
+        <p class="dga_dev_guide_lead">The Catalog Manager provides complete in-app control over the <code>public.dga_games_catalog</code> table without requiring raw database SQL. Below is the specification for each registered parameter:</p>
+        <ul class="dga_dev_guide_list">
+          <li><strong>Game ID (Slug):</strong> Unique primary key. Must strictly begin with the <code>dga_</code> prefix (e.g., <code>dga_arkham</code>, <code>dga_themind</code>). Used across all assets, storage buckets, and code namespaces.</li>
+          <li><strong>Published in Lobby:</strong> When enabled (<code>true</code>), the game card appears in the public lobby catalog grid. Disable to hide in-development drafts from regular players.</li>
+          <li><strong>Supports Campaign:</strong> Enables persistent campaign logging, character progression, XP/trauma tracking, and multi-scenario branching in <code>public.dga_campaigns</code>.</li>
+          <li><strong>Title (EN & AR):</strong> Bilingual game display names shown on lobby cards, room waiting screens, and active table headers.</li>
+          <li><strong>Description (EN & AR):</strong> Bilingual thematic overview and rules summary displayed when players inspect game information.</li>
+          <li><strong>Cover Image URL / Path:</strong> 3:4 portrait or 16:9 banner artwork displayed in the lobby catalog. Stored in <code>dga_assets/dga_games/dga_<slug>/dga_covers/</code>.</li>
+          <li><strong>Manifest Path:</strong> Relative path to the canonical manifest file (e.g., <code>dga_games/dga_arkham/dga_arkham_manifest.json</code>) loaded dynamically by <code>DGA_Loader</code>.</li>
+          <!-- //=========This code for "Catalog guide without global table themes"========= -->
+          <!-- //=========This code for "Catalog guide without global table themes"========= -->
+          <li><strong>Game Mode:</strong> Primary play classification (<code>coop</code>, <code>competitive</code>, <code>asymmetric_1vMany</code>, or <code>team</code>). Used for lobby filtering.</li>
+          <li><strong>AI Automation Tier:</strong> Backend intelligence tier (<code>local_rules</code> for client rules AI, <code>edge_secret</code> for server fog-of-war AI, <code>llm_agent</code> for Spymaster deduction, or <code>hybrid</code>).</li>
+          <li><strong>Player Count Bounds:</strong> Minimum and maximum supported seat count (1 to 20 players) for room setup and perimeter seat layout generation.</li>
+<!-- //=========This code for "Catalog Record JSON Payload Lightbox Modal Window"========= -->
+            <li><strong>Host Cost (CR):</strong> Platform credits deducted from the host's wallet when launching a live room (0 for free-to-play games).</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- Catalog Record JSON Payload Lightbox Modal -->
+    <div class="dga_modal_backdrop dga_hidden" id="dga_dev_catalog_json_modal">
+      <div class="dga_modal_window dga_dev_guide_window" id="dga_dev_catalog_json_window">
+        <div class="dga_modal_header">
+          <h2 id="dga_dev_catalog_json_title">Catalog Record JSON Payload</h2>
+          <button class="dga_btn dga_btn_danger" id="dga_btn_close_catalog_json">X</button>
+        </div>
+        <div class="dga_dev_guide_content" style="padding: 14px;">
+          <textarea class="dga_textarea_input" id="dga_dev_catalog_json_textarea" rows="18" readonly style="font-family: Consolas, monospace; font-size: 11.5px; width: 100%; box-sizing: border-box; background: #06090e; color: #38bdf8; border: 1px solid #334155; border-radius: 6px; padding: 10px;"></textarea>
+          <div style="display: flex; justify-content: flex-end; gap: 8px; margin-top: 10px;">
+            <button class="dga_btn dga_btn_secondary" id="dga_btn_copy_catalog_json">📋 Copy JSON</button>
+            <button class="dga_btn dga_btn_primary" id="dga_btn_dismiss_catalog_json">Close</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  <!-- //=========This code for "Intermediate Staging Room and Hybrid Save Manager Modals"========= -->
+  <!-- Intermediate Staging Waiting Room Modal -->
+  <div class="dga_modal_backdrop dga_hidden" id="dga_staging_room_modal">
+    <div class="dga_modal_window dga_staging_window" id="dga_staging_room_window">
+      <div class="dga_modal_header" id="dga_staging_room_header">
+        <div class="dga_staging_header_title_wrap">
+          <h2 id="dga_staging_game_title">Room Staging & Seat Prep</h2>
+          <span class="dga_staging_badge" id="dga_staging_room_code_badge">ROOM: ------</span>
+        </div>
+        <button class="dga_btn dga_btn_danger" id="dga_btn_close_staging">X</button>
+      </div>
+      <div class="dga_staging_content">
+        <div class="dga_staging_invite_bar">
+          <div class="dga_staging_invite_info">
+            <span class="dga_staging_invite_label">Invite Friends / Spectators:</span>
+            <input type="text" class="dga_text_input" id="dga_staging_invite_url" readonly />
+          </div>
+          <button class="dga_btn dga_btn_secondary" id="dga_btn_copy_invite_link">📋 Copy Invite Link</button>
+        </div>
+
+        <div class="dga_staging_seats_panel">
+          <!-- //=========This code for "Staging Room Dynamic Player Count Selector Header"========= -->
+          <div class="dga_staging_seats_header">
+            <div class="dga_staging_seats_header_left">
+              <h3>Table Seats Configuration</h3>
+              <span class="dga_staging_seats_subtext">Assign seats to connected players or convert vacant seats to AI Bots.</span>
+            </div>
+            <div class="dga_staging_player_count_box">
+              <label for="dga_staging_player_count_select">Table Size / Seats:</label>
+              <select class="dga_select_input" id="dga_staging_player_count_select"></select>
+            </div>
+          </div>
+          <div class="dga_staging_seats_list" id="dga_staging_seats_list"></div>
+        </div>
+
+        <div class="dga_staging_footer_actions">
+          <button class="dga_btn dga_btn_secondary" id="dga_btn_cancel_staging">Cancel & Return</button>
+          <button class="dga_btn dga_btn_primary dga_btn_launch_large" id="dga_btn_staging_launch_table">🚀 Launch Table</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hybrid Cloud and Local Save Management Modal -->
+  <div class="dga_modal_backdrop dga_hidden" id="dga_saves_modal">
+    <div class="dga_modal_window dga_saves_window" id="dga_saves_window">
+      <div class="dga_modal_header" id="dga_saves_header">
+        <div class="dga_saves_header_title_wrap">
+          <h2>💾 Match Saves & Sync Manager</h2>
+          <span class="dga_saves_context_badge" id="dga_saves_game_badge">Game: All</span>
+        </div>
+        <button class="dga_btn dga_btn_danger" id="dga_btn_close_saves">X</button>
+      </div>
+
+      <div class="dga_saves_content">
+        <!-- Save Creation Bar (Visible when Host is in active game or creating snapshot) -->
+        <div class="dga_saves_create_bar" id="dga_saves_create_bar">
+          <input type="text" class="dga_text_input" id="dga_saves_new_title_input" placeholder="Enter save name (e.g. My Run [2026-11-07])..." />
+          <button class="dga_btn dga_btn_primary" id="dga_btn_save_current_match">💾 Save Current Match</button>
+        </div>
+
+        <!-- Sync Toolbar & Global Actions -->
+        <div class="dga_saves_toolbar">
+          <div class="dga_saves_toolbar_left">
+            <button class="dga_btn dga_btn_secondary" id="dga_btn_sync_all_saves">🔄 Sync All (Cloud ⇄ Device)</button>
+            <span class="dga_saves_sync_status_label" id="dga_saves_sync_status_label">Checking sync status...</span>
+          </div>
+          <div class="dga_saves_toolbar_right">
+            <button class="dga_btn dga_btn_secondary" id="dga_btn_import_tts_json">📤 Import Save (.json)</button>
+            <input type="file" id="dga_saves_file_import_input" accept=".json" class="dga_hidden" style="display:none;" />
+          </div>
+        </div>
+
+        <!-- Saves List -->
+        <div class="dga_saves_list_container" id="dga_saves_list_container">
+          <div class="dga_saves_empty_state" id="dga_saves_empty_state">No saved games found for this profile.</div>
+          <div class="dga_saves_grid" id="dga_saves_grid"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- //=========This code for "In-Game Seat Reassignment and Spectator Claim Modal"========= -->
+  <div class="dga_modal_backdrop dga_hidden" id="dga_seat_reassign_modal">
+    <div class="dga_modal_window dga_seat_reassign_window" id="dga_seat_reassign_window">
+      <div class="dga_modal_header">
+        <h3 id="dga_seat_reassign_title">Seat Management</h3>
+        <button class="dga_btn dga_btn_danger" id="dga_btn_close_seat_reassign">X</button>
+      </div>
+      <div class="dga_seat_reassign_body">
+        <div class="dga_seat_reassign_info" id="dga_seat_reassign_info">
+          <span class="dga_seat_reassign_seat_label" id="dga_seat_reassign_label">Seat Details</span>
+        </div>
+<!-- //=========This code for "In-Game Seat Reassignment and Guest Join Modals"========= -->
+        <div class="dga_seat_reassign_actions" id="dga_seat_reassign_actions"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- //=========This code for "Guest Join Modal with Account Login and Host Approval Modal"========= -->
+  <!-- Guest Join & Account Gateway Modal -->
+  <div class="dga_modal_backdrop dga_hidden" id="dga_guest_join_modal">
+    <div class="dga_modal_window dga_guest_join_window" id="dga_guest_join_window" style="max-width:440px;text-align:center;">
+      <div class="dga_modal_header">
+        <h3 id="dga_guest_join_title">Join Match</h3>
+      </div>
+      <div style="padding:18px 20px;">
+        <!-- Guest Nickname Panel (Default) -->
+        <div id="dga_guest_panel_nickname">
+          <p style="color:#94a3b8;font-size:0.9rem;margin-bottom:14px;" id="dga_guest_join_subtitle">
+            Enter your nickname to join the room, or leave it blank to join as a random guest.
+          </p>
+          <div style="margin-bottom:14px;">
+            <input type="text" class="dga_text_input" id="dga_guest_nickname_input" placeholder="Nickname (e.g. Alex) or leave blank..." style="width:100%;box-sizing:border-box;text-align:center;padding:10px;" />
+          </div>
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            <button class="dga_btn dga_btn_primary" id="dga_btn_confirm_guest_join" style="width:100%;padding:10px 16px;">🚀 Enter Match as Guest</button>
+            <button class="dga_btn dga_btn_secondary" id="dga_btn_toggle_login_mode" style="width:100%;font-size:0.85rem;padding:6px 12px;">🔑 Have an account? Log In</button>
+          </div>
+        </div>
+
+<!-- //=========This code for "Isolated Credential Form Container Preventing Page Autofill"========= -->
+        <!-- Account Login Form Panel (Toggled & Form-Isolated) -->
+        <form id="dga_guest_panel_login" class="dga_hidden" style="text-align:left;" autocomplete="on" onsubmit="return false;">
+          <p style="color:#94a3b8;font-size:0.88rem;margin-bottom:12px;text-align:center;">
+            Sign in with your registered account credentials:
+          </p>
+          <div style="margin-bottom:10px;">
+            <label style="font-size:0.8rem;color:#cbd5e1;display:block;margin-bottom:4px;" for="dga_guest_login_email">Email:</label>
+            <input type="email" class="dga_text_input" id="dga_guest_login_email" name="username" autocomplete="username" placeholder="you@example.com" style="width:100%;box-sizing:border-box;padding:8px 10px;" />
+          </div>
+          <div style="margin-bottom:12px;">
+            <label style="font-size:0.8rem;color:#cbd5e1;display:block;margin-bottom:4px;" for="dga_guest_login_password">Password:</label>
+            <input type="password" class="dga_text_input" id="dga_guest_login_password" name="password" autocomplete="current-password" placeholder="••••••••" style="width:100%;box-sizing:border-box;padding:8px 10px;" />
+          </div>
+          <div id="dga_guest_login_error" class="dga_hidden" style="color:#f87171;font-size:0.8rem;margin-bottom:10px;text-align:center;"></div>
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            <button type="submit" class="dga_btn dga_btn_primary" id="dga_btn_submit_account_login" style="width:100%;padding:9px 14px;">🔓 Log In & Join</button>
+            <button type="button" class="dga_btn dga_btn_secondary" id="dga_btn_back_to_guest_mode" style="width:100%;font-size:0.85rem;padding:6px 12px;">← Back to Guest Mode</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Host In-Game Seat Request Approval Modal -->
+  <div class="dga_modal_backdrop dga_hidden" id="dga_seat_request_approval_modal" style="z-index: 10500;">
+    <div class="dga_modal_window" id="dga_seat_request_approval_window" style="max-width: 420px; text-align: center; border: 1px solid #f59e0b; box-shadow: 0 8px 32px rgba(0,0,0,0.6);">
+      <div class="dga_modal_header" style="background: rgba(245, 158, 11, 0.15); border-bottom: 1px solid rgba(245, 158, 11, 0.3);">
+        <h3 id="dga_seat_request_modal_title" style="color: #f59e0b; font-size: 1.1rem; margin: 0;">🙋 Seat Request</h3>
+      </div>
+      <div style="padding: 18px 20px;">
+        <p id="dga_seat_request_modal_msg" style="color: #f1f5f9; font-size: 0.95rem; line-height: 1.5; margin-bottom: 20px;">
+          A spectator requested to take a seat.
+        </p>
+<!-- //=========This code for "Dedicated Account Authentication and Registration Modal"========= -->
+        <div style="display: flex; gap: 12px; justify-content: center;">
+          <button class="dga_btn dga_btn_danger" id="dga_btn_seat_request_decline" style="flex: 1; padding: 10px 14px;">❌ Decline</button>
+          <button class="dga_btn dga_btn_primary" id="dga_btn_seat_request_accept" style="flex: 1; padding: 10px 14px; background: #10b981; border-color: #059669;">✅ Accept</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="dga_db_loading_veil" class="dga_hidden" role="status" aria-live="polite">
+    <div class="dga_db_loading_content"><div id="dga_db_loading_icon" aria-hidden="true">🎲</div><div id="dga_db_loading_text"></div></div>
+  </div>
+  <div id="dga_custom_dialog_modal" class="dga_modal_backdrop dga_hidden" role="dialog" aria-modal="true" aria-labelledby="dga_custom_dialog_title" aria-describedby="dga_custom_dialog_body">
+    <div id="dga_custom_dialog_card" class="dga_modal_window">
+      <div class="dga_modal_header"><h3 id="dga_custom_dialog_title"></h3><button type="button" id="dga_btn_close_custom_dialog" class="dga_btn dga_btn_secondary" aria-label="Close">✖</button></div>
+      <div class="dga_custom_dialog_content"><span id="dga_custom_dialog_icon" aria-hidden="true"></span><p id="dga_custom_dialog_body"></p></div>
+      <div class="dga_custom_dialog_actions"><button type="button" id="dga_btn_dialog_cancel" class="dga_btn dga_btn_secondary dga_hidden">Cancel</button><button type="button" id="dga_btn_dialog_confirm" class="dga_btn dga_btn_primary">OK</button></div>
+    </div>
+  </div>
+
+  <!-- Global Account Authentication & Registration Modal -->
+  <div class="dga_modal_backdrop dga_hidden" id="dga_auth_modal" style="z-index: 10600;">
+    <div class="dga_modal_window" id="dga_auth_window" style="max-width: 440px; text-align: left;">
+      <div class="dga_modal_header">
+        <h3 id="dga_auth_modal_title">Account Portal</h3>
+        <button class="dga_btn dga_btn_danger" id="dga_btn_close_auth_modal">X</button>
+      </div>
+      <div style="padding: 18px 20px;">
+        <div style="display: flex; gap: 8px; margin-bottom: 16px; border-bottom: 1px solid #30363d; padding-bottom: 10px;">
+          <button class="dga_btn dga_btn_primary" id="dga_btn_tab_auth_login" style="flex: 1; padding: 8px;">Log In</button>
+          <button class="dga_btn dga_btn_secondary" id="dga_btn_tab_auth_register" style="flex: 1; padding: 8px;">Register</button>
+        </div>
+
+        <form id="dga_global_auth_form" autocomplete="on" onsubmit="return false;">
+          <div id="dga_auth_username_group" class="dga_hidden" style="margin-bottom: 12px;">
+            <label style="font-size: 0.8rem; color: #cbd5e1; display: block; margin-bottom: 4px;" for="dga_auth_username_input">Display Name:</label>
+            <input type="text" class="dga_text_input" id="dga_auth_username_input" placeholder="Your Gamer Tag..." style="width: 100%; box-sizing: border-box; padding: 8px 10px;" />
+          </div>
+
+          <div style="margin-bottom: 12px;">
+            <label style="font-size: 0.8rem; color: #cbd5e1; display: block; margin-bottom: 4px;" for="dga_auth_email_input">Email:</label>
+            <input type="email" class="dga_text_input" id="dga_auth_email_input" autocomplete="username" placeholder="you@example.com" style="width: 100%; box-sizing: border-box; padding: 8px 10px;" />
+          </div>
+
+          <div style="margin-bottom: 16px;">
+            <label style="font-size: 0.8rem; color: #cbd5e1; display: block; margin-bottom: 4px;" for="dga_auth_password_input">Password:</label>
+            <input type="password" class="dga_text_input" id="dga_auth_password_input" autocomplete="current-password" placeholder="••••••••" style="width: 100%; box-sizing: border-box; padding: 8px 10px;" />
+          </div>
+
+          <div id="dga_auth_status_msg" class="dga_hidden" style="margin-bottom: 12px; font-size: 0.85rem; text-align: center;"></div>
+
+          <div style="display: flex; flex-direction: column; gap: 8px;">
+            <button type="submit" class="dga_btn dga_btn_primary" id="dga_btn_submit_global_auth" style="width: 100%; padding: 10px 14px;">🔓 Log In</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- //=========This code for "Core Global JavaScript Modules Load Order"========= -->
+  <script src="dga_global_js/dga_core_i18n.js"></script>
+  <script src="dga_global_js/dga_core_supabase.js"></script>
+  <script src="dga_global_js/dga_core_utilities.js"></script>
+  <!-- //=========This code for "Procedural FX engine integration"========= -->
+  <script src="dga_global_js/dga_core_fx_engine.js"></script>
+  <!-- //=========This code for "Procedural FX engine integration"========= -->
+  <!--=========This code for "Shared single-level grouping engine"=========-->
+  <script src="dga_global_js/dga_core_grouping.js"></script>
+  <!--=========This code for "Shared single-level grouping engine"=========-->
+  <!-- //=========This code for "Dedicated layer animations engine"========= -->
+  <script src="dga_global_js/dga_core_animations.js"></script>
+  <!-- //=========This code for "Dedicated layer animations engine"========= -->
+  <!--=========This code for "Grunge brush renderer and editor"=========-->
+  <script src="dga_global_js/component_forger/dga_forger_grunge.js"></script>
+  <!--=========This code for "Grunge brush renderer and editor"=========-->
+  <script src="dga_global_js/dga_core_card_renderer.js"></script>
+  <!-- //=========This code for "Event-triggered animations and interactive widgets runtime modules"========= -->
+  <script src="dga_global_js/dga_core_anim_presets.js"></script>
+  <script src="dga_global_js/dga_core_anim_triggers.js"></script>
+  <script src="dga_global_js/dga_core_widgets.js"></script>
+  <!-- //=========This code for "Event-triggered animations and interactive widgets runtime modules"========= -->
+<!-- //=========This code for "DGA Core Rooms Module Script Integration"========= -->
+  <!-- //=========This code for "Table camera seat anchors and stage modules"========= -->
+  <script src="dga_global_js/table_layout/dga_table_camera.js"></script>
+  <script src="dga_global_js/table_layout/dga_table_seat_anchors.js"></script>
+  <script src="dga_global_js/table_layout/dga_table_stage.js"></script>
+  <!-- //=========This code for "Table camera seat anchors and stage modules"========= -->
+  <script src="dga_global_js/dga_core_comms.js"></script>
+  <script src="dga_global_js/dga_core_rooms.js"></script>
+  <script src="dga_global_js/dga_core_loader.js"></script>
+  <script src="dga_global_js/dga_core_table_features.js"></script>
+  <!-- //=========This code for "DGA Logic Runtime Modular Scripts"========= -->
+  <script src="dga_global_js/logic_runtime/dga_runtime_state.js"></script>
+  <script src="dga_global_js/logic_runtime/dga_runtime_actions.js"></script>
+  <script src="dga_global_js/logic_runtime/dga_runtime_sync.js"></script>
+  <script src="dga_global_js/logic_runtime/dga_runtime_renderer.js"></script>
+  <script src="dga_global_js/logic_runtime/dga_runtime_cinematics.js"></script>
+  <script src="dga_global_js/dga_core_logic_runtime.js"></script>
+  <!-- //=========This code for "DGA Logic Runtime Modular Scripts"========= -->
+<!-- //=========This code for "Table Layout CAD Engine Script Integration"========= -->
+  <script src="dga_global_js/dga_core_lobby.js"></script>
+  <!-- //=========This code for "CAD module script dependencies"========= -->
+  <script src="dga_global_js/table_layout/dga_cad_selection.js"></script>
+  <script src="dga_global_js/table_layout/dga_cad_modals.js"></script>
+  <script src="dga_global_js/table_layout/dga_cad_persistence.js"></script>
+  <!-- //=========This code for "CAD module script dependencies"========= -->
+  <script src="dga_global_js/dga_core_layout_cad.js"></script>
+  <!-- //=========This code for "Component Forger module integration"========= -->
+  <script src="dga_global_js/component_forger/dga_forger_assets.js"></script>
+  <script src="dga_global_js/component_forger/dga_forger_numeric.js"></script>
+  <script src="dga_global_js/component_forger/dga_forger_templates.js"></script>
+  <script src="dga_global_js/component_forger/dga_forger_markup.js"></script>
+  <script src="dga_global_js/component_forger/dga_forger_selection.js"></script>
+  <script src="dga_global_js/component_forger/dga_forger_preview.js"></script>
+  <script src="dga_global_js/component_forger/dga_forger_inspector.js"></script>
+  <script src="dga_global_js/component_forger/dga_forger_patterns.js"></script>
+  <script src="dga_global_js/component_forger/dga_forger_animation.js"></script>
+  <script src="dga_global_js/component_forger/dga_forger_data.js"></script>
+  <script src="dga_global_js/component_forger/dga_forger_dialogs.js"></script>
+  <script src="dga_global_js/component_forger/dga_forger_shadows.js"></script>
+  <script src="dga_global_js/component_forger/dga_forger_image_tools.js"></script>
+  <script src="dga_global_js/component_forger/dga_forger_layers.js"></script>
+  <script src="dga_global_js/component_forger/dga_forger_canvas_tools.js"></script>
+  <script src="dga_global_js/component_forger/dga_forger_controls.js"></script>
+  <script src="dga_global_js/component_forger/dga_forger_ui.js"></script>
+  <script src="dga_global_js/component_forger/dga_forger_template_view.js"></script>
+  <script src="dga_global_js/component_forger/dga_forger_history.js"></script>
+  <!--=========This code for "Forger grouping bridge"=========-->
+  <script src="dga_global_js/component_forger/dga_forger_groups.js"></script>
+  <!--=========This code for "Forger folder tab helper"=========-->
+  <script src="dga_global_js/component_forger/dga_forger_folder_tabs.js"></script>
+  <!--=========This code for "Forger folder tab helper"=========-->
+  <!--=========This code for "Forger grouping bridge"=========-->
+
+  <!--=========This code for "Forger trigger states and interactive widget studio modules"=========-->
+  <script src="dga_global_js/component_forger/dga_forger_triggers.js"></script>
+  <script src="dga_global_js/component_forger/dga_forger_widgets.js"></script>
+  <!--=========This code for "Forger trigger states and interactive widget studio modules"=========-->
+  <!--=========This code for "Element studio module"=========-->
+  <script src="dga_global_js/component_forger/dga_forger_element_studio.js"></script>
+  <!--=========This code for "Element studio module"=========-->
+
+  <script src="dga_global_js/dga_core_component_forger.js"></script>
+  <!-- //=========This code for "Component Forger module integration"========= -->
+  <!-- //=========This code for "Logic Forger Modular Scripts"========= -->
+  <script src="dga_global_js/logic_forger/dga_logic_forger_data.js"></script>
+  <script src="dga_global_js/logic_forger/dga_logic_forger_ui.js"></script>
+  <script src="dga_global_js/logic_forger/dga_core_logic_forger.js"></script>
+  <!-- //=========This code for "Logic Forger Modular Scripts"========= -->
+  <!--=========This code for "Animated gallery cover studio module"=========-->
+  <script src="dga_global_js/dga_dev_cover_studio.js"></script>
+  <!--=========This code for "Animated gallery cover studio module"=========-->
+  <!-- //=========This code for "Modular Dev Studio sub-modules"========= -->
+  <script src="dga_global_js/dev_studio/dga_dev_catalog.js"></script>
+  <script src="dga_global_js/dev_studio/dga_dev_rulebook.js"></script>
+  <script src="dga_global_js/dev_studio/dga_dev_storage.js"></script>
+  <!-- //=========This code for "Modular Dev Studio sub-modules"========= -->
+  <script src="dga_global_js/dga_core_dev_studio.js"></script>
+</body>
+</html>

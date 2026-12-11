@@ -1,0 +1,1142 @@
+/*=========This code for "Compact catalog and expansions layout"=========*/
+#dga_dev_tab_catalog_manager,
+#dga_dev_studio_modal input,
+#dga_dev_studio_modal select,
+#dga_dev_studio_modal textarea,
+#dga_dev_studio_modal button {
+  box-sizing: border-box;
+  max-width: 100%;
+}
+#dga_dev_tab_catalog_manager { min-width: 0; overflow-x: hidden; }
+#dga_dev_tab_catalog_manager .dga_dev_catalog_grid_form {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 12px;
+}
+#dga_dev_tab_catalog_manager .dga_dev_cat_col,
+#dga_dev_tab_catalog_manager .dga_dev_cat_field_half,
+#dga_dev_tab_catalog_manager .dga_dev_cat_status_wrap,
+#dga_dev_tab_catalog_manager .dga_dev_cat_actions { min-width: 0; }
+#dga_dev_tab_catalog_manager .dga_dev_cat_header_bar,
+#dga_dev_tab_catalog_manager .dga_dev_cat_actions,
+#dga_dev_tab_catalog_manager .dga_dev_cat_status_wrap,
+#dga_dev_tab_catalog_manager .dga_dev_cat_toggle_row { flex-wrap: wrap; }
+#dga_dev_tab_catalog_manager .dga_dev_cat_row_pair { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+#dga_dev_tab_catalog_manager input:not([type="checkbox"]),
+#dga_dev_tab_catalog_manager select,
+#dga_dev_tab_catalog_manager textarea { min-width: 0; width: 100%; padding: 6px 8px; font-size: 12px; }
+#dga_dev_tab_catalog_manager button { white-space: normal; overflow-wrap: anywhere; }
+#dga_dev_exp_form { border: 0; padding: 0; min-width: 0; display: grid; gap: 8px; }
+.dga_dev_exp_json_row, .dga_dev_exp_bottom_row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: center; min-width: 0; }
+.dga_dev_exp_columns { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
+.dga_dev_exp_column { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.dga_dev_exp_actions { display: flex; gap: 8px; flex-wrap: wrap; min-width: 0; }
+@media (max-width: 768px) {
+  #dga_dev_tab_catalog_manager .dga_dev_catalog_grid_form,
+  .dga_dev_exp_columns, .dga_dev_exp_json_row, .dga_dev_exp_bottom_row { grid-template-columns: minmax(0, 1fr); }
+}
+/*=========This code for "Compact catalog and expansions layout"=========*/
+
+/*=========This code for "Dark Dev Studio scrollbars"=========*/
+#dga_dev_studio_modal, #dga_dev_studio_modal * { scrollbar-width: thin; scrollbar-color: #334155 #0b0f19; }
+#dga_dev_studio_modal::-webkit-scrollbar, #dga_dev_studio_modal *::-webkit-scrollbar { width: 8px; height: 8px; }
+#dga_dev_studio_modal::-webkit-scrollbar-track, #dga_dev_studio_modal *::-webkit-scrollbar-track { background: #0b0f19; border-radius: 4px; }
+#dga_dev_studio_modal::-webkit-scrollbar-thumb, #dga_dev_studio_modal *::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; border: 1px solid #1e293b; }
+#dga_dev_studio_modal::-webkit-scrollbar-thumb:hover, #dga_dev_studio_modal *::-webkit-scrollbar-thumb:hover { background: #38bdf8; }
+/*=========This code for "Dark Dev Studio scrollbars"=========*/
+
+/*=========This code for "Developer Mode Studio Window and Tab Layout"=========*/
+.dga_dev_studio_window {
+  /*=========This code for "Fixed Developer Studio dimensions"=========*/
+  width: min(1260px, 96vw); height: 90vh; min-height: 90vh; max-height: 90vh;
+  display: flex; flex-direction: column; overflow: hidden;
+  /*=========This code for "Fixed Developer Studio dimensions"=========*/
+}
+/*=========This code for "Fixed Developer Studio panel layout"=========*/
+#dga_dev_studio_header { flex-shrink: 0; }
+#dga_dev_tab_card_creator:not(.dga_hidden) { display:flex; flex-direction:column; flex:1 1 auto; min-height:0; overflow-y:auto; }
+/*=========This code for "Fixed Developer Studio panel layout"=========*/
+
+/*=========This code for "Two-Row Header and Game Context Alignment"=========*/
+.dga_dev_header_two_row {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  align-items: stretch;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--dga-hub-border);
+}
+
+.dga_dev_header_top_row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  gap: 16px;
+}
+
+.dga_dev_game_context_box {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+  margin-right: 12px;
+}
+
+.dga_dev_game_context_box label {
+  font-size: 0.85rem;
+  color: var(--dga-hub-muted);
+  white-space: nowrap;
+  font-weight: 600;
+}
+
+.dga_dev_game_context_box select {
+  min-width: 200px;
+}
+
+.dga_dev_tab_bar {
+  display: flex;
+  gap: 8px;
+  width: 100%;
+}
+
+.dga_dev_tab_btn.dga_tab_active {
+  background: var(--dga-hub-accent);
+  color: #12151a;
+  font-weight: 700;
+}
+
+.dga_dev_tab_panel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  /*=========This code for "Scrollable fixed-height Studio panels"=========*/
+  flex: 1 1 auto;
+  min-height: 0;
+  /*=========This code for "Scrollable fixed-height Studio panels"=========*/
+  overflow-y: auto;
+}
+
+/*=========This code for "Responsive Dev Studio Split Pane and Auto-Scaling Card Preview"=========*/
+.dga_dev_split_pane {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  align-items: start;
+}
+
+.dga_dev_form_column,
+.dga_dev_preview_column {
+  min-width: 0;
+}
+
+.dga_dev_form_column {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.dga_dev_preview_column {
+  background: #101318;
+  border: 1px dashed var(--dga-hub-border);
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 280px;
+  padding: 8px;
+  overflow: hidden;
+  max-width: 100%;
+}
+
+.dga_dev_preview_column canvas,
+.dga_dev_preview_column img,
+.dga_dev_preview_column .dga_table_card_node,
+.dga_dev_preview_column > * {
+  max-width: 100% !important;
+  height: auto !important;
+  max-height: 65vh;
+  object-fit: contain;
+}
+
+/*=========This code for "Layout Coordinate Inspector Drag Handles and Upload Queue"=========*/
+.dga_dev_btn_row {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.dga_dev_draggable_active {
+  outline: 2px dashed #ff9f43 !important;
+  cursor: move !important;
+}
+
+.dga_dev_upload_controls,
+.dga_dev_dict_form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/*=========This code for "Safety Dictionary Actions and Interactive Item List"=========*/
+.dga_dev_dict_actions {
+  display: flex;
+  gap: 8px;
+}
+
+/*=========This code for "Capped Dev Upload Log and Empty State Suppression"=========*/
+.dga_dev_dict_list {
+  list-style: none;
+  background: #101318;
+  border: 1px solid var(--dga-hub-border);
+  border-radius: 6px;
+  padding: 10px;
+  max-height: 240px;
+  overflow-y: auto;
+  font-size: 0.85rem;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.dga_dev_upload_log {
+  list-style: none;
+  background: #101318;
+  border: 1px solid var(--dga-hub-border);
+  border-radius: 6px;
+  padding: 8px 10px;
+  max-height: 95px;
+  overflow-y: auto;
+  font-size: 0.8rem;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.dga_dev_upload_log:empty {
+  display: none !important;
+  border: none !important;
+  padding: 0 !important;
+}
+
+.dga_dev_upload_log::-webkit-scrollbar {
+  width: 5px;
+}
+
+.dga_dev_upload_log::-webkit-scrollbar-thumb {
+  background: #334155;
+  border-radius: 4px;
+}
+
+.dga_dev_dict_item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 10px;
+  background: #161b24;
+  border: 1px solid #232a36;
+  border-radius: 4px;
+  gap: 12px;
+}
+
+.dga_dev_dict_item.dga_dev_dict_editing {
+  border-color: var(--dga-hub-accent);
+  background: #1c2330;
+}
+
+.dga_dev_dict_content {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  flex: 1;
+}
+
+.dga_dev_dict_tag {
+  font-size: 0.7rem;
+  padding: 2px 6px;
+  border-radius: 3px;
+  background: #2b3547;
+  color: #94a3b8;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.dga_dev_dict_tag.tag_global {
+  background: #1e3a5f;
+  color: #60a5fa;
+}
+
+.dga_dev_dict_tag.tag_game {
+  background: #3b2d1d;
+  color: #f59e0b;
+}
+
+.dga_dev_dict_item_btns {
+  display: flex;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+/*=========This code for "Safety Dictionary Item Buttons and Complete Table Layout CAD Styles"=========*/
+.dga_dev_dict_btn_edit,
+.dga_dev_dict_btn_del {
+  padding: 3px 8px;
+  font-size: 0.75rem;
+  cursor: pointer;
+}
+
+/* ==========================================================================
+   TABLE LAYOUT CAD INSPECTOR SUBSYSTEM (FLOATING DOCK, HUD, HANDLES & MARQUEE)
+   ========================================================================== */
+
+/* Hand Drawer Developer CAD Launcher Button */
+#dga_btn_dev_cad_launcher {
+  background: #1e293b;
+  color: #38bdf8;
+  border: 1px solid #0284c7;
+  border-radius: 4px;
+  padding: 4px 10px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.2s ease;
+}
+
+#dga_btn_dev_cad_launcher:hover {
+  background: #0284c7;
+  color: #ffffff;
+  box-shadow: 0 0 8px rgba(56, 189, 248, 0.4);
+}
+
+#dga_btn_dev_cad_launcher.dga_cad_launcher_active {
+  background: #f59e0b !important;
+  color: #0b0f19 !important;
+  border-color: #d97706 !important;
+  box-shadow: 0 0 10px rgba(245, 158, 11, 0.6) !important;
+}
+
+/*=========This code for "Draggable On-Table Floating CAD Toolbar and Vertical Side Docking"=========*/
+#dga_cad_floating_toolbar {
+  position: absolute;
+  top: 60px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 9500;
+  background: rgba(15, 23, 42, 0.94);
+  backdrop-filter: blur(10px);
+  border: 1px solid #334155;
+  border-radius: 8px;
+  padding: 6px 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.65);
+  user-select: none;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  color: #f1f5f9;
+  touch-action: none;
+}
+
+.dga_cad_drag_grip {
+  cursor: grab;
+  color: #64748b;
+  font-size: 1rem;
+  padding: 2px 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  user-select: none;
+}
+
+.dga_cad_drag_grip:hover {
+  color: #38bdf8;
+}
+
+.dga_cad_drag_grip:active {
+  cursor: grabbing;
+}
+
+/* Vertical Docking Adaptation for Left & Right Screen Edges */
+#dga_cad_floating_toolbar.dga_cad_vertical {
+  flex-direction: column;
+  padding: 10px 6px;
+  gap: 6px;
+  width: auto;
+  max-width: 72px;
+}
+
+#dga_cad_floating_toolbar.dga_cad_vertical .dga_cad_toolbar_group {
+  flex-direction: column;
+  width: 100%;
+}
+
+#dga_cad_floating_toolbar.dga_cad_vertical .dga_cad_toolbar_divider {
+  width: 100%;
+  height: 1px;
+  margin: 4px 0;
+}
+
+#dga_cad_floating_toolbar.dga_cad_vertical .dga_cad_btn {
+  width: 100%;
+  padding: 5px 4px;
+  font-size: 0.74rem;
+}
+
+#dga_cad_floating_toolbar.dga_cad_vertical #dga_cad_properties_hud {
+  flex-direction: column;
+  width: 100%;
+  gap: 4px;
+}
+
+#dga_cad_floating_toolbar.dga_cad_vertical .dga_cad_prop_label {
+  flex-direction: column;
+  font-size: 0.68rem;
+  width: 100%;
+}
+
+#dga_cad_floating_toolbar.dga_cad_vertical .dga_cad_prop_input {
+  width: 100%;
+}
+
+#dga_cad_floating_toolbar.dga_cad_vertical .dga_cad_dropdown_menu {
+  top: 0;
+  left: 100%;
+  margin-top: 0;
+  margin-left: 8px;
+}
+
+#dga_cad_floating_toolbar.dga_cad_dock_right .dga_cad_dropdown_menu {
+  left: auto;
+  right: 100%;
+  margin-left: 0;
+  margin-right: 8px;
+}
+
+.dga_cad_toolbar_group {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  position: relative;
+}
+
+.dga_cad_toolbar_divider {
+  width: 1px;
+  height: 24px;
+  background: #334155;
+  margin: 0 4px;
+}
+
+/* CAD Buttons */
+.dga_cad_btn {
+  background: #1e293b;
+  color: #cbd5e1;
+  border: 1px solid #334155;
+  border-radius: 4px;
+  padding: 5px 8px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  transition: all 0.15s ease;
+  white-space: nowrap;
+}
+
+.dga_cad_btn:hover {
+  background: #334155;
+  color: #ffffff;
+  border-color: #475569;
+}
+
+.dga_cad_btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  border-color: #1e293b;
+}
+
+.dga_cad_btn.dga_cad_btn_active {
+  background: #0284c7 !important;
+  color: #ffffff !important;
+  border-color: #38bdf8 !important;
+  box-shadow: 0 0 8px rgba(56, 189, 248, 0.5);
+}
+
+.dga_cad_btn_save {
+  background: #065f46;
+  color: #34d399;
+  border-color: #059669;
+  font-weight: 700;
+}
+
+.dga_cad_btn_save:hover {
+  background: #059669;
+  color: #ffffff;
+}
+
+.dga_cad_btn_exit {
+  background: #7f1d1d;
+  color: #f87171;
+  border-color: #991b1b;
+}
+
+.dga_cad_btn_exit:hover {
+  background: #991b1b;
+  color: #ffffff;
+}
+
+/* CAD Dropdown Menus (Spawn, Align, Grid) */
+
+/*=========This code for "CAD visual alignment grid dropdown sizing"=========*/
+#dga_cad_menu_align { min-width: min(340px, 92vw); max-width: min(360px, 92vw); padding: 8px; gap: 6px; box-sizing: border-box; }
+#dga_cad_menu_align .dga_forger_alignment_grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; }
+#dga_cad_menu_align .dga_forger_alignment_grid button { min-width: 0; padding: 5px 2px; font-size: 10px; }
+#dga_cad_menu_align .dga_forger_alignment_grid button span { display: block; }
+/*=========This code for "CAD visual alignment grid dropdown sizing"=========*/
+
+.dga_cad_dropdown_menu {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  margin-top: 6px;
+  background: #0f172a;
+  border: 1px solid #334155;
+  border-radius: 6px;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.7);
+  display: flex;
+  flex-direction: column;
+  min-width: 170px;
+  z-index: 9600;
+  padding: 4px;
+}
+
+.dga_cad_dropdown_item {
+  background: transparent;
+  color: #cbd5e1;
+  border: none;
+  border-radius: 4px;
+  padding: 6px 10px;
+  font-size: 0.78rem;
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.dga_cad_dropdown_item:hover {
+  background: #1e293b;
+  color: #38bdf8;
+}
+
+/* Properties & Measurements HUD */
+#dga_cad_properties_hud {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.75rem;
+  color: #94a3b8;
+  font-weight: 600;
+}
+
+.dga_cad_prop_label {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.dga_cad_prop_input {
+  width: 52px;
+  background: #0b0f19;
+  border: 1px solid #334155;
+  border-radius: 3px;
+  color: #38bdf8;
+  font-family: Consolas, monospace;
+  font-size: 0.78rem;
+  padding: 2px 4px;
+  text-align: center;
+}
+
+.dga_cad_prop_input:focus {
+  outline: none;
+  border-color: #38bdf8;
+  background: #111827;
+}
+
+/* Marquee Selection Drag Rectangle */
+#dga_cad_marquee_box {
+  position: absolute;
+  border: 1px dashed #38bdf8;
+  background: rgba(56, 189, 248, 0.16);
+  pointer-events: none;
+  z-index: 9100;
+  display: none;
+}
+
+/* Selection Bounding Box & Outlines */
+.dga_cad_selected {
+  outline: 2px solid #38bdf8 !important;
+  outline-offset: 1px;
+}
+
+.dga_cad_key_object {
+  outline: 3px solid #f59e0b !important;
+  outline-offset: 2px;
+  box-shadow: 0 0 12px rgba(245, 158, 11, 0.75) !important;
+}
+/*=========This code for "CAD modal input sizing and interactive table FX zone outlines"=========*/
+#dga_cad_table_surface_modal input:not([type="checkbox"]):not([type="color"]),#dga_cad_table_surface_modal select,#dga_cad_element_inspector_modal input:not([type="checkbox"]):not([type="color"]),#dga_cad_element_inspector_modal select{width:100%;min-width:0;height:30px;padding:4px 8px;box-sizing:border-box;text-align:left}
+.dga_cad_fx_zone_tag{display:none}
+body.dga_cad_active_mode .dga_cad_fx_zone{pointer-events:auto !important;cursor:move;border:1.5px dashed rgba(56,189,248,.8);background-color:rgba(56,189,248,.05);box-sizing:border-box;z-index:3}
+body.dga_cad_active_mode .dga_cad_fx_zone .dga_cad_fx_zone_tag{display:inline-block;position:absolute;top:4px;left:4px;padding:2px 6px;border-radius:4px;background:rgba(15,23,42,.9);color:#38bdf8;border:1px solid rgba(56,189,248,.45);font-size:10px;font-weight:700;pointer-events:none;z-index:2;white-space:nowrap}
+#dga_insp_align_grid_host.dga_forger_alignment_grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}#dga_insp_align_grid_host button{min-width:0;padding:5px 2px;font-size:10px}#dga_insp_align_grid_host button span{display:block}
+/*=========This code for "Draggable Element Properties Inspector Modal Header"=========*/
+#dga_insp_drag_header { cursor: grab; user-select: none; touch-action: none; }
+#dga_insp_drag_header:active { cursor: grabbing; }
+#dga_insp_drag_header:hover .dga_cad_drag_grip { color: #38bdf8; }
+/*=========This code for "Draggable Element Properties Inspector Modal Header"=========*/
+/*=========This code for "CAD modal input sizing and interactive table FX zone outlines"=========*/
+
+/*=========This code for "Green group selection outlines, badges, and CAD FX button styles"=========*/
+.dga_cad_grouped { outline: 1.5px dashed rgba(34,197,94,.7); }
+.dga_cad_grouped.dga_cad_selected { outline: 2px solid #22c55e !important; box-shadow: inset 0 0 0 1px rgba(34,197,94,.35),0 0 12px rgba(34,197,94,.45) !important; background-color: rgba(34,197,94,.08); }
+.dga_cad_grouped.dga_cad_selected.dga_cad_key_object { outline: 3px solid #f59e0b !important; outline-offset: 2px; box-shadow: 0 0 12px rgba(245, 158, 11, 0.75) !important; }
+.dga_cad_group_badge { position:absolute; padding:2px 7px; border-radius:4px; background:#16a34a; color:#f8fafc; font-size:10px; font-weight:700; letter-spacing:.3px; pointer-events:none; white-space:nowrap; box-shadow:0 2px 6px rgba(0,0,0,.65); transform:translateY(-100%); margin-top:-3px; }
+.dga_cad_fx_btn { background:#161b22; color:#38bdf8; border:1px solid #334155; border-radius:5px; padding:6px 8px; font-size:11px; font-weight:600; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:5px; transition:background .15s ease,border-color .15s ease; }
+.dga_cad_fx_btn:hover { background:#1e293b; border-color:#38bdf8; color:#fff; }
+.dga_cad_fx_btn.dga_cad_fx_clear { color:#f87171; border-color:rgba(248,113,113,.35); }
+.dga_cad_fx_btn.dga_cad_fx_clear:hover { background:rgba(127,29,29,.35); border-color:#f87171; color:#fecaca; }
+/*=========This code for "Green group selection outlines, badges, and CAD FX button styles"=========*/
+
+
+.dga_cad_locked {
+  opacity: 0.65 !important;
+  cursor: not-allowed !important;
+  outline: 1.5px dashed #64748b !important;
+}
+
+/* Transform Handles Layer */
+#dga_cad_handles_layer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  z-index: 9200;
+}
+
+.dga_cad_handle {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  background: #ffffff;
+  border: 1.5px solid #0284c7;
+  border-radius: 1px;
+  box-sizing: border-box;
+  pointer-events: auto;
+  transform: translate(-50%, -50%);
+}
+
+.dga_cad_handle.handle_nw { cursor: nwse-resize; }
+.dga_cad_handle.handle_n  { cursor: ns-resize; }
+.dga_cad_handle.handle_ne { cursor: nesw-resize; }
+.dga_cad_handle.handle_e  { cursor: ew-resize; }
+.dga_cad_handle.handle_se { cursor: nwse-resize; }
+.dga_cad_handle.handle_s  { cursor: ns-resize; }
+.dga_cad_handle.handle_sw { cursor: nesw-resize; }
+.dga_cad_handle.handle_w  { cursor: ew-resize; }
+
+/* Smart Alignment Guide Lines */
+.dga_cad_guide {
+  position: absolute;
+  pointer-events: none;
+  z-index: 9050;
+  border-style: dashed;
+  border-color: #ec4899;
+}
+
+.dga_cad_guide.guide_h {
+  border-top-width: 1px;
+  width: 2400px;
+  left: 0;
+}
+
+.dga_cad_guide.guide_v {
+  border-left-width: 1px;
+  height: 1600px;
+  top: 0;
+}
+
+/*=========This code for "CAD Shortcuts Reference Modal, Filter, and KBD Key Styles"=========*/
+#dga_cad_shortcuts_modal {
+  animation: dgaCadFadeIn 0.15s ease-out;
+}
+
+@keyframes dgaCadFadeIn {
+  from { opacity: 0; transform: translate(-50%, -48%) scale(0.97); }
+  to { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+}
+
+#dga_shortcuts_search_input:focus {
+  border-color: #38bdf8 !important;
+  box-shadow: 0 0 8px rgba(56, 189, 248, 0.35) !important;
+  background: #111827 !important;
+}
+
+#dga_shortcuts_list_body::-webkit-scrollbar {
+  width: 6px;
+}
+
+#dga_shortcuts_list_body::-webkit-scrollbar-track {
+  background: rgba(15, 23, 42, 0.6);
+  border-radius: 4px;
+}
+
+#dga_shortcuts_list_body::-webkit-scrollbar-thumb {
+  background: #334155;
+  border-radius: 4px;
+}
+
+#dga_shortcuts_list_body::-webkit-scrollbar-thumb:hover {
+  background: #475569;
+}
+
+.dga_shortcut_row:hover {
+  background: rgba(56, 189, 248, 0.08) !important;
+}
+
+#dga_shortcuts_btn_close:hover {
+  color: #f87171 !important;
+}
+
+#dga_shortcuts_btn_dismiss:hover {
+  background: #334155 !important;
+  color: #ffffff !important;
+}
+
+/*=========This code for "Subfolder Contract & Architecture Guide Modals Styling"=========*/
+#dga_dev_contract_guide_modal,
+#dga_dev_subfolders_modal {
+  animation: dgaDevModalFadeIn 0.16s ease-out;
+}
+
+@keyframes dgaDevModalFadeIn {
+  from { opacity: 0; transform: translate(-50%, -48%) scale(0.97); }
+  to { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+}
+
+#dga_contract_guide_body::-webkit-scrollbar,
+#dga_subfolders_list::-webkit-scrollbar {
+  width: 6px;
+}
+
+#dga_contract_guide_body::-webkit-scrollbar-track,
+#dga_subfolders_list::-webkit-scrollbar-track {
+  background: rgba(15, 23, 42, 0.6);
+  border-radius: 4px;
+}
+
+#dga_contract_guide_body::-webkit-scrollbar-thumb,
+#dga_subfolders_list::-webkit-scrollbar-thumb {
+  background: #334155;
+  border-radius: 4px;
+}
+
+#dga_contract_guide_body::-webkit-scrollbar-thumb:hover,
+#dga_subfolders_list::-webkit-scrollbar-thumb:hover {
+  background: #475569;
+}
+
+#dga_btn_contract_help:hover {
+  background: #0284c7 !important;
+  color: #ffffff !important;
+  box-shadow: 0 0 8px rgba(56, 189, 248, 0.45);
+}
+
+/*=========This code for "Subfolder Asset Explorer and File Inspector Split Layout Styles"=========*/
+.dga_dev_asset_explorer {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 10px;
+  border-top: 1px solid #1e293b;
+  padding-top: 12px;
+}
+
+.dga_dev_explorer_header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.dga_dev_subheading {
+  margin: 0;
+  color: #38bdf8;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.dga_dev_explorer_split {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 14px;
+  align-items: stretch;
+  min-height: 250px;
+}
+
+.dga_dev_explorer_left {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  background: #101318;
+  border: 1px solid #1e293b;
+  border-radius: 6px;
+  padding: 8px;
+}
+
+.dga_dev_explorer_search_bar {
+  display: flex;
+}
+
+.dga_dev_explorer_search_bar input {
+  width: 100%;
+  font-size: 0.78rem;
+  padding: 5px 8px;
+}
+
+.dga_dev_explorer_batch_bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 6px;
+  background: #161b22;
+  border: 1px solid #232a36;
+  border-radius: 4px;
+  gap: 8px;
+}
+
+.dga_dev_batch_actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.dga_dev_file_list_container {
+  flex: 1;
+  max-height: 200px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-right: 4px;
+}
+
+.dga_dev_file_list_container::-webkit-scrollbar {
+  width: 5px;
+}
+
+.dga_dev_file_list_container::-webkit-scrollbar-track {
+  background: rgba(15, 23, 42, 0.6);
+  border-radius: 4px;
+}
+
+.dga_dev_file_list_container::-webkit-scrollbar-thumb {
+  background: #334155;
+  border-radius: 4px;
+}
+
+.dga_dev_file_item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 8px;
+  background: #161b22;
+  border: 1px solid #232a36;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 0.75rem;
+  color: #cbd5e1;
+  user-select: none;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.dga_dev_file_item:hover {
+  background: #1e2633;
+  border-color: #38bdf8;
+}
+
+.dga_dev_file_item.dga_dev_file_selected {
+  background: #1e3a5f;
+  border-color: #38bdf8;
+  color: #ffffff;
+}
+
+.dga_dev_file_item_name {
+  flex: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.dga_dev_file_item_size {
+  font-size: 0.68rem;
+  color: #64748b;
+  font-family: monospace;
+}
+
+.dga_dev_empty_state {
+  padding: 16px;
+  text-align: center;
+  color: #64748b;
+  font-size: 0.78rem;
+}
+
+.dga_dev_explorer_right {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background: #101318;
+  border: 1px solid #1e293b;
+  border-radius: 6px;
+  padding: 8px;
+}
+
+.dga_dev_preview_card_holder {
+  flex: 1;
+  min-height: 140px;
+  max-height: 170px;
+  background: #06090e;
+  border: 1px dashed #334155;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  padding: 6px;
+}
+
+.dga_dev_preview_card_holder img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  border-radius: 4px;
+}
+
+.dga_dev_preview_placeholder {
+  color: #64748b;
+  font-size: 0.78rem;
+  text-align: center;
+}
+
+.dga_dev_asset_details {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.dga_dev_prop_row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.dga_dev_prop_row .dga_text_input,
+.dga_dev_prop_row .dga_select_input {
+  flex: 1;
+  padding: 4px 6px;
+  font-size: 0.75rem;
+}
+
+.dga_dev_prop_name {
+  font-size: 0.75rem;
+  color: #94a3b8;
+  min-width: 44px;
+  font-weight: 600;
+}
+
+/*=========This code for "Dev Studio Tab 5 Catalog Manager and Guide Modal Styles"=========*/
+.dga_dev_cat_header_bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 8px;
+  border-bottom: 1px solid #1e293b;
+  margin-bottom: 8px;
+  gap: 12px;
+}
+
+.dga_dev_cat_status_wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.dga_dev_cat_status_wrap h3 {
+  margin: 0;
+  font-size: 1.05rem;
+  color: #f1f5f9;
+}
+
+.dga_dev_cat_badge {
+  font-size: 0.75rem;
+  padding: 3px 8px;
+  border-radius: 4px;
+  background: #1e3a5f;
+  color: #38bdf8;
+  font-weight: 600;
+  border: 1px solid #0284c7;
+}
+
+.dga_dev_cat_actions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.dga_dev_catalog_grid_form {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  align-items: start;
+  padding-bottom: 30px;
+}
+
+@media (max-width: 768px) {
+  .dga_dev_catalog_grid_form {
+    grid-template-columns: 1fr;
+  }
+}
+
+.dga_dev_cat_col {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.dga_dev_field_label {
+  font-size: 0.78rem;
+  color: #94a3b8;
+  font-weight: 600;
+  margin-top: 2px;
+}
+
+.dga_dev_cat_toggle_row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 4px 0;
+}
+
+.dga_dev_cat_row_pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.dga_dev_cat_field_half {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+/*=========This code for "Inline Circular Help Button Beside Game Catalog Title"=========*/
+.dga_dev_cat_help_inline_btn {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #1e293b;
+  color: #38bdf8;
+  border: 1px solid #0284c7;
+  font-weight: 700;
+  font-size: 0.8rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+  transition: all 0.15s ease;
+  flex-shrink: 0;
+}
+
+.dga_dev_cat_help_inline_btn:hover {
+  background: #0284c7;
+  color: #ffffff;
+  box-shadow: 0 0 8px rgba(56, 189, 248, 0.5);
+  transform: scale(1.08);
+}
+
+.dga_dev_guide_window {
+  width: min(740px, 94vw);
+  max-height: 80vh;
+  background: #0f172a;
+  border: 1px solid #334155;
+  border-radius: 8px;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.8);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  animation: dgaDevModalFadeIn 0.16s ease-out;
+}
+
+.dga_dev_guide_content {
+  padding: 16px;
+  overflow-y: auto;
+  font-size: 0.85rem;
+  color: #cbd5e1;
+  line-height: 1.55;
+}
+
+.dga_dev_guide_content::-webkit-scrollbar {
+  width: 6px;
+}
+
+.dga_dev_guide_content::-webkit-scrollbar-thumb {
+  background: #334155;
+  border-radius: 4px;
+}
+
+/*=========This code for "Numeric drag scrub grip"=========*/
+.dga_numeric_scrub_grip{position:fixed;z-index:14000;width:16px;height:16px;padding:0;border:0;border-radius:3px;background:#334155;color:#cbd5e1;font:12px/16px sans-serif;cursor:ew-resize;touch-action:none;opacity:.75}.dga_numeric_scrub_grip:hover{background:#0e7490;opacity:1}.dga_numeric_scrub_grip[hidden]{display:none}
+/*=========This code for "Numeric drag scrub grip"=========*/
+
+.dga_dev_guide_lead {
+  margin-top: 0;
+  margin-bottom: 12px;
+  color: #e2e8f0;
+  font-size: 0.9rem;
+}
+
+.dga_dev_guide_list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.dga_dev_guide_list li {
+  padding: 8px 12px;
+  background: #161b24;
+  border: 1px solid #232a36;
+  border-radius: 6px;
+}
+
+.dga_dev_guide_list strong {
+  color: #38bdf8;
+}
+
+.dga_dev_guide_list code {
+  background: #0b0f19;
+  padding: 2px 6px;
+  border-radius: 3px;
+  color: #f59e0b;
+  font-size: 0.8rem;
+  font-family: Consolas, monospace;
+}
