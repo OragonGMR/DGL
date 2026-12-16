@@ -202,6 +202,29 @@ window.DGA_Lobby = (function () {
     };
 
     if (searchInput) searchInput.addEventListener("input", triggerFilter);
+
+    //=========This code for "Manual Catalog Thumbnail Size Switcher (Large/Medium/Small)"=========
+    const gridEl = document.getElementById("dga_catalog_grid");
+    const switcher = document.getElementById("dga_catalog_view_switcher");
+    if (gridEl && switcher) {
+      const applyCatalogViewSize = (size) => {
+        const next = (size === "md" || size === "sm") ? size : "lg";
+        gridEl.classList.remove("dga_catalog_view_lg", "dga_catalog_view_md", "dga_catalog_view_sm");
+        gridEl.classList.add("dga_catalog_view_" + next);
+        switcher.querySelectorAll(".dga_catalog_view_btn").forEach((btn) => {
+          btn.classList.toggle("dga_catalog_view_active", btn.dataset.viewSize === next);
+        });
+        try { localStorage.setItem("dga_catalog_view_size", next); } catch (_) {}
+      };
+      let savedSize = "lg";
+      try { savedSize = localStorage.getItem("dga_catalog_view_size") || "lg"; } catch (_) {}
+      applyCatalogViewSize(savedSize);
+      switcher.addEventListener("click", (e) => {
+        const btn = e.target.closest(".dga_catalog_view_btn[data-view-size]");
+        if (btn) applyCatalogViewSize(btn.dataset.viewSize);
+      });
+    }
+    //=========This code for "Manual Catalog Thumbnail Size Switcher (Large/Medium/Small)"=========
     if (modeSelect) modeSelect.addEventListener("change", triggerFilter);
     if (playersSelect) playersSelect.addEventListener("change", triggerFilter);
     if (campaignCheck) campaignCheck.addEventListener("change", triggerFilter);

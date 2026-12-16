@@ -880,12 +880,166 @@ window.DGA_Utilities = (function () {
   })();
   //=========This code for "Shared Floating HUD Bubbles"=========
 
+  //=========This code for "Game-Agnostic How to Play Interactive Guide Modal"=========
+  function highlightTableElement(domId) {
+    if (!domId) return;
+    const target = document.getElementById(domId);
+    if (!target) return;
+    const world = document.getElementById("dga_table_canvas_world");
+    const viewport = document.getElementById("dga_table_viewport");
+    const camera = window.DGA_TableCamera;
+    if (world && viewport && camera && world.contains(target)) {
+      const vpRect = viewport.getBoundingClientRect();
+      const tRect = target.getBoundingClientRect();
+      const dx = (vpRect.left + vpRect.width / 2) - (tRect.left + tRect.width / 2);
+      const dy = (vpRect.top + vpRect.height / 2) - (tRect.top + tRect.height / 2);
+      const cur = camera.getCameraState();
+      camera.stopCameraAnimation?.();
+      camera.setPan(cur.x + dx, cur.y + dy);
+    }
+    target.classList.remove("dga_htp_highlight_pulse");
+    void target.offsetWidth;
+    target.classList.add("dga_htp_highlight_pulse");
+    setTimeout(() => target.classList.remove("dga_htp_highlight_pulse"), 2500);
+  }
+
+  function openHowToPlayModal(gameMeta) {
+    const existing = document.getElementById("dga_how_to_play_modal");
+    if (existing) { existing.remove(); return; }
+    const lang = window.DGA_I18n?.getLanguage?.() || "en";
+    const isAr = lang === "ar";
+    let logicCfg = gameMeta?.logic_config;
+    if (typeof logicCfg === "string") {
+      try { logicCfg = JSON.parse(logicCfg); } catch (_) { logicCfg = {}; }
+    }
+    if (!logicCfg || typeof logicCfg !== "object") logicCfg = {};
+
+    const htp = logicCfg.how_to_play && typeof logicCfg.how_to_play === "object" ? logicCfg.how_to_play : null;
+    const hasCustomSections = Array.isArray(htp?.sections) && htp.sections.length > 0;
+
+    let sections = [];
+    let title = "";
+    let summary = "";
+
+    if (hasCustomSections) {
+      title = (isAr ? (htp.title_ar || htp.title_en) : (htp.title_en || htp.title_ar)) || "";
+      summary = (isAr ? (htp.summary_ar || htp.summary_en) : (htp.summary_en || htp.summary_ar)) || "";
+      sections = htp.sections;
+    } else if (gameMeta?.game_id) {
+      openRulebookForGame(gameMeta.game_id);
+      return;
+    }
+
+    const gameTitle = (isAr ? (gameMeta?.title_ar || gameMeta?.title_en) : (gameMeta?.title_en || gameMeta?.title_ar)) || gameMeta?.game_id || "Game";
+    const resolvedTitle = title || ((isAr ? "طريقة اللعب: " : "How to Play: ") + gameTitle);
+
+    document.getElementById("dga_how_to_play_modal")?.remove();
+    const backdrop = document.createElement("div");
+    backdrop.id = "dga_how_to_play_modal";
+    backdrop.className = "dga_htp_modal_backdrop";
+    backdrop.dir = isAr ? "rtl" : "ltr";
+
+    const card = document.createElement("div");
+    card.className = "dga_htp_modal_card";
+
+    const header = document.createElement("div");
+    header.className = "dga_htp_header";
+    const hTitle = document.createElement("h3");
+    hTitle.style.cssText = "margin:0; font-size:1rem; color:#38bdf8;";
+    hTitle.textContent = "❓ " + resolvedTitle;
+    const closeBtn = document.createElement("button");
+    closeBtn.type = "button";
+    closeBtn.className = "dga_btn dga_btn_secondary";
+    closeBtn.textContent = isAr ? "إغلاق ✕" : "Close ✕";
+    closeBtn.addEventListener("click", () => backdrop.remove());
+    header.append(hTitle, closeBtn);
+    card.appendChild(header);
+
+    if (summary) {
+      const sumEl = document.createElement("div");
+      sumEl.className = "dga_htp_summary";
+      sumEl.textContent = summary;
+      card.appendChild(sumEl);
+    }
+
+    const tabsEl = document.createElement("div");
+    tabsEl.className = "dga_htp_tabs";
+    const bodyEl = document.createElement("div");
+    bodyEl.className = "dga_htp_body";
+
+    let activeIdx = 0;
+    const renderSection = (idx) => {
+      activeIdx = idx;
+      tabsEl.querySelectorAll(".dga_htp_tab_btn").forEach((b, i) => {
+        b.classList.toggle("dga_htp_tab_active", i === idx);
+      });
+      bodyEl.replaceChildren();
+      const sec = sections[idx];
+      const items = Array.isArray(sec?.items) ? sec.items : [];
+      if (!items.length) {
+        const empty = document.createElement("p");
+        empty.style.cssText = "margin:8px 0; color:#94a3b8; font-size:0.86rem;";
+        empty.textContent = isAr ? "لا توجد تفاصيل في هذا القسم بعد." : "No details in this section yet.";
+        bodyEl.appendChild(empty);
+        return;
+      }
+      items.forEach((item) => {
+        const itemCard = document.createElement("div");
+        itemCard.className = "dga_htp_item_card";
+        const itemTitle = document.createElement("div");
+        itemTitle.className = "dga_htp_item_title";
+        const titleSpan = document.createElement("span");
+        titleSpan.textContent = (isAr ? (item.title_ar || item.title_en) : (item.title_en || item.title_ar)) || "";
+        itemTitle.appendChild(titleSpan);
+
+        if (item.highlightDomId && document.getElementById(item.highlightDomId)) {
+          itemCard.classList.add("dga_htp_clickable");
+          const showBtn = document.createElement("button");
+          showBtn.type = "button";
+          showBtn.className = "dga_htp_show_btn";
+          showBtn.textContent = isAr ? "📍 عرض على الطاولة" : "📍 Show on Table";
+          const triggerHighlight = (e) => {
+            e.stopPropagation();
+            highlightTableElement(item.highlightDomId);
+          };
+          showBtn.addEventListener("click", triggerHighlight);
+          itemCard.addEventListener("click", triggerHighlight);
+          itemTitle.appendChild(showBtn);
+        }
+
+        const itemBody = document.createElement("p");
+        itemBody.className = "dga_htp_item_body";
+        itemBody.textContent = (isAr ? (item.body_ar || item.body_en) : (item.body_en || item.body_ar)) || "";
+        itemCard.append(itemTitle, itemBody);
+        bodyEl.appendChild(itemCard);
+      });
+    };
+
+    sections.forEach((sec, idx) => {
+      const tabBtn = document.createElement("button");
+      tabBtn.type = "button";
+      tabBtn.className = "dga_htp_tab_btn" + (idx === 0 ? " dga_htp_tab_active" : "");
+      const label = (isAr ? (sec.tab_ar || sec.tab_en) : (sec.tab_en || sec.tab_ar)) || ("Tab " + (idx + 1));
+      tabBtn.textContent = (sec.icon ? sec.icon + " " : "") + label;
+      tabBtn.addEventListener("click", () => renderSection(idx));
+      tabsEl.appendChild(tabBtn);
+    });
+
+    card.append(tabsEl, bodyEl);
+    backdrop.appendChild(card);
+    backdrop.addEventListener("click", (e) => { if (e.target === backdrop) backdrop.remove(); });
+    document.body.appendChild(backdrop);
+    renderSection(0);
+  }
+  //=========This code for "Game-Agnostic How to Play Interactive Guide Modal"=========
+
   return {
     initUtilities: initUtilities,
     floatingHud,
     showCustomDialog, closeCustomDialog, showLoadingVeil, hideLoadingVeil,
     renderRulebookEntries: renderRulebookEntries,
     openRulebookForGame: openRulebookForGame,
+    openHowToPlayModal: openHowToPlayModal,
     pushActionLog: pushActionLog,
     refreshActionLogLanguage: refreshActionLogLanguage,
     clearActionLog: () => {

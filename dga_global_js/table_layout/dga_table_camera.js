@@ -7,6 +7,7 @@ window.DGA_TableCamera = (function () {
   const delta = (from,to) => ((to - from + 540) % 360) - 180;
   //=========This code for "Dynamic minimum zoom with 10% bleed area for large tables"=========
   function getMinScale(){const viewport=document.getElementById("dga_table_viewport"),bounds=window.DGA_TableViewport?.getTableBounds?.() || {width:2400,height:1600};if(!viewport?.clientWidth || !viewport.clientHeight)return .2;const fitWithBleed=Math.min(viewport.clientWidth/(bounds.width*1.2),viewport.clientHeight/(bounds.height*1.2));return Math.max(.08,Math.min(.45,fitWithBleed));}
+  function getFitScale(){const viewport=document.getElementById("dga_table_viewport"),bounds=window.DGA_TableViewport?.getTableBounds?.() || {width:2400,height:1600};if(!viewport?.clientWidth || !viewport.clientHeight)return 1;const fit=Math.min(viewport.clientWidth/(bounds.width*1.08),viewport.clientHeight/(bounds.height*1.08));return Math.max(getMinScale(),Math.min(1,fit));}
   //=========This code for "Dynamic minimum zoom with 10% bleed area for large tables"=========
   function apply() {
     const world=document.getElementById("dga_table_canvas_world"); if (!world) return;
@@ -56,9 +57,15 @@ window.DGA_TableCamera = (function () {
     targetScale=Math.max(getMinScale(),Math.min(2.2,scale));mode="anchor";start();
     //=========This code for "Dynamic minimum zoom with 10% bleed area for large tables"=========
   }
-  function resetCameraSmoothly(room){targetScale=1;targetRotation=seatAngle(room);mode="reset";start();}
+  function resetCameraSmoothly(room){targetScale=getFitScale();targetRotation=seatAngle(room);mode="reset";start();}
+  function fitTableToViewport(room, immediate=true){
+    const fit=getFitScale(), angle=seatAngle(room);
+    targetScale=fit; targetRotation=angle;
+    if(immediate){stopCameraAnimation();state.x=0;state.y=0;state.scale=fit;state.rotation=angle;targetScale=fit;targetRotation=angle;apply();}
+    else{mode="reset";start();}
+  }
   function screenDeltaToWorldDelta(dx,dy){const rad=state.rotation*Math.PI/180,c=Math.cos(rad),s=Math.sin(rad);return {x:(dx*c+dy*s)/state.scale,y:(-dx*s+dy*c)/state.scale};}
   function setPan(x,y){if(!Number.isFinite(x)||!Number.isFinite(y))return;state.x=x;state.y=y;apply();}
-  return {getSeatFacingAngle,alignCameraToMySeat,rotateCameraBy,setCameraRotation,setCameraZoom,resetCameraSmoothly,stopCameraAnimation,getCameraState:()=>({...state,targetScale,targetRotation}),getTableCanvasScale:()=>state.scale,screenDeltaToWorldDelta,setPan};
+  return {getSeatFacingAngle,alignCameraToMySeat,rotateCameraBy,setCameraRotation,setCameraZoom,resetCameraSmoothly,fitTableToViewport,stopCameraAnimation,getCameraState:()=>({...state,targetScale,targetRotation}),getTableCanvasScale:()=>state.scale,screenDeltaToWorldDelta,setPan};
 })();
 //=========This code for "Local table camera movement and seat perspective"=========

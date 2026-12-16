@@ -66,6 +66,41 @@ window.DGA_LogicForgerData = (function () {
   }
   //=========This code for "Normalize card_effects & game_blueprint_doc in Logic Forger Config"=========
 
+  //=========This code for "Normalize how_to_play JSON in Logic Forger Config"=========
+  function normalizeHowToPlay(raw) {
+    if (raw && typeof raw === "object" && !Array.isArray(raw) && raw.how_to_play && typeof raw.how_to_play === "object" && !Array.isArray(raw.how_to_play)) {
+      raw = raw.how_to_play;
+    }
+    if (!raw || typeof raw !== "object" || Array.isArray(raw)) {
+      return { title_en: "", title_ar: "", summary_en: "", summary_ar: "", sections: [] };
+    }
+    const sections = Array.isArray(raw.sections)
+      ? raw.sections.filter((s) => s && typeof s === "object").map((s, idx) => ({
+          id: typeof s.id === "string" && s.id.trim() ? s.id.trim() : ("section_" + (idx + 1)),
+          icon: typeof s.icon === "string" ? s.icon : "📌",
+          tab_en: typeof s.tab_en === "string" ? s.tab_en : (typeof s.tab_ar === "string" ? s.tab_ar : ("Tab " + (idx + 1))),
+          tab_ar: typeof s.tab_ar === "string" ? s.tab_ar : (typeof s.tab_en === "string" ? s.tab_en : ("تبويب " + (idx + 1))),
+          items: Array.isArray(s.items)
+            ? s.items.filter((it) => it && typeof it === "object").map((it) => ({
+                title_en: typeof it.title_en === "string" ? it.title_en : "",
+                title_ar: typeof it.title_ar === "string" ? it.title_ar : "",
+                body_en: typeof it.body_en === "string" ? it.body_en : "",
+                body_ar: typeof it.body_ar === "string" ? it.body_ar : "",
+                ...(typeof it.highlightDomId === "string" && it.highlightDomId.trim() ? { highlightDomId: it.highlightDomId.trim() } : {})
+              }))
+            : []
+        }))
+      : [];
+    return {
+      title_en: typeof raw.title_en === "string" ? raw.title_en : "",
+      title_ar: typeof raw.title_ar === "string" ? raw.title_ar : "",
+      summary_en: typeof raw.summary_en === "string" ? raw.summary_en : "",
+      summary_ar: typeof raw.summary_ar === "string" ? raw.summary_ar : "",
+      sections
+    };
+  }
+  //=========This code for "Normalize how_to_play JSON in Logic Forger Config"=========
+
   function createEmptyConfig() {
     return {
       enabled: true,
@@ -78,7 +113,8 @@ window.DGA_LogicForgerData = (function () {
       radial_settings: normalizeRadialSettings(null),
       //=========This code for "Initialize card_effects & game_blueprint_doc in Empty Config"=========
       card_effects: {},
-      game_blueprint_doc: normalizeBlueprintDoc(null)
+      game_blueprint_doc: normalizeBlueprintDoc(null),
+      how_to_play: normalizeHowToPlay(null)
       //=========This code for "Initialize card_effects & game_blueprint_doc in Empty Config"=========
     };
   }
@@ -100,7 +136,8 @@ window.DGA_LogicForgerData = (function () {
       radial_settings: normalizeRadialSettings(parsed.radial_settings),
       //=========This code for "Preserve card_effects & game_blueprint_doc in normalizeConfig"=========
       card_effects: normalizeCardEffects(parsed.card_effects),
-      game_blueprint_doc: normalizeBlueprintDoc(parsed.game_blueprint_doc)
+      game_blueprint_doc: normalizeBlueprintDoc(parsed.game_blueprint_doc),
+      how_to_play: normalizeHowToPlay(parsed.how_to_play)
       //=========This code for "Preserve card_effects & game_blueprint_doc in normalizeConfig"=========
     };
   }
@@ -303,6 +340,9 @@ window.DGA_LogicForgerData = (function () {
     }
     if (patch.game_blueprint_doc && typeof patch.game_blueprint_doc === "object" && !Array.isArray(patch.game_blueprint_doc)) {
       base.game_blueprint_doc = normalizeBlueprintDoc({ ...base.game_blueprint_doc, ...patch.game_blueprint_doc });
+    }
+    if (patch.how_to_play && typeof patch.how_to_play === "object" && !Array.isArray(patch.how_to_play)) {
+      base.how_to_play = normalizeHowToPlay({ ...base.how_to_play, ...patch.how_to_play });
     }
     if (Array.isArray(patch.hud_bindings)) {
       patch.hud_bindings.forEach((b) => {

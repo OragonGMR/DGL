@@ -301,7 +301,8 @@ window.DGA_CardRenderer = (function () {
 
     const baseW = (templateRow && templateRow.canvas_width) || 300;
     const baseH = (templateRow && templateRow.canvas_height) || 420;
-    const scale = resolutionMode === "hd" ? 1.0 : 0.45;
+    const hdScale = opts.targetCanvas ? 1.0 : Math.min(2.0, Math.max(1.5, window.devicePixelRatio || 1.5));
+    const scale = resolutionMode === "hd" ? hdScale : 0.45;
 
     //=========This code for "Render directly to a live preview canvas"=========
     const offCanvas = opts.targetCanvas || document.createElement("canvas");
@@ -310,6 +311,10 @@ window.DGA_CardRenderer = (function () {
     offCanvas.height = Math.round(baseH * scale);
 
     const ctx = offCanvas.getContext("2d");
+    //=========This code for "High-quality image smoothing for downscaled icons & art"=========
+    ctx.imageSmoothingEnabled = true;
+    if ("imageSmoothingQuality" in ctx) ctx.imageSmoothingQuality = "high";
+    //=========This code for "High-quality image smoothing for downscaled icons & art"=========
     //=========This code for "Clear reusable preview canvas before rendering"=========
     if (opts.targetCanvas) ctx.clearRect(0, 0, offCanvas.width, offCanvas.height);
     //=========This code for "Clear reusable preview canvas before rendering"=========

@@ -1,8 +1,10 @@
 ﻿//=========This code for "Blank-Stage Camera Pan/Zoom, 20 Seats, Playmats and Safe Undo"=========
 window.DGA_TableViewport = (function () {
-  //=========This code for "Table camera pointer pan state"=========
+  //=========This code for "Table camera pointer pan and two-finger pinch-to-zoom state"=========
   let dgaPan = null;
-  //=========This code for "Table camera pointer pan state"=========
+  const dgaActivePointers = new Map();
+  let dgaPinch = null;
+  //=========This code for "Table camera pointer pan and two-finger pinch-to-zoom state"=========
   let dgaUndoHistoryStack = [];
   let dgaPendingGhostAction = null;
   let dgaSampleCardsInHand = [];
@@ -97,46 +99,180 @@ window.DGA_TableViewport = (function () {
     if (viewport) {
       viewport.addEventListener("pointerdown", function (e) {
         if (e.button !== undefined && e.button !== 0) return;
-        if (e.target.closest(".dga_table_card_node, .dga_deck_pile, .dga_token_pool, .dga_playmat_container, .dga_slot_zone, .dga_dev_draggable_active, .dga_cad_spawned, #dga_cad_floating_toolbar, #dga_cad_handles_layer, button")) return;
+        if (dgaActivePointers.size === 0 && e.target.closest(".dga_table_card_node, .dga_deck_pile, .dga_token_pool, .dga_playmat_container, .dga_slot_zone, .dga_dev_draggable_active, .dga_cad_spawned, #dga_cad_floating_toolbar, #dga_cad_handles_layer, button")) return;
         if (window.DGA_LayoutCAD?.isCADActive() && window.DGA_LayoutCAD.getActiveTool() !== "hand") return;
         const camera=window.DGA_TableCamera; if(!camera)return;
-        camera.stopCameraAnimation();const state=camera.getCameraState();dgaPan={pointerId:e.pointerId,downX:e.clientX,downY:e.clientY,x:state.x,y:state.y};
+        dgaActivePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
         try { viewport.setPointerCapture(e.pointerId); } catch (_) {}
+        if (dgaActivePointers.size >= 2) {
+          const pts = Array.from(dgaActivePointers.values());
+          const dist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+          const midX = (pts[0].x + pts[1].x) / 2;
+          const midY = (pts[0].y + pts[1].y) / 2;
+          camera.stopCameraAnimation();
+          const state = camera.getCameraState();
+          dgaPan = null;
+          dgaPinch = { dist, scale: state.scale, midX, midY };
+          return;
+        }
+        camera.stopCameraAnimation();const state=camera.getCameraState();dgaPan={pointerId:e.pointerId,downX:e.clientX,downY:e.clientY,x:state.x,y:state.y};
       });
-      viewport.addEventListener("pointermove", function (e) { if(dgaPan && e.pointerId===dgaPan.pointerId) window.DGA_TableCamera?.setPan(dgaPan.x+e.clientX-dgaPan.downX,dgaPan.y+e.clientY-dgaPan.downY); });
-      function endViewportPan(e) { if(!dgaPan || e.pointerId!==dgaPan.pointerId)return;dgaPan=null;try { if(viewport.hasPointerCapture(e.pointerId)) viewport.releasePointerCapture(e.pointerId); } catch (_) {} }
+      viewport.addEventListener("pointermove", function (e) {
+        if (dgaActivePointers.has(e.pointerId)) {
+          dgaActivePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        }
+        if (dgaPinch && dgaActivePointers.size >= 2) {
+          const pts = Array.from(dgaActivePointers.values());
+          const dist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+          const midX = (pts[0].x + pts[1].x) / 2;
+          const midY = (pts[0].y + pts[1].y) / 2;
+          const camera = window.DGA_TableCamera;
+          if (camera && dgaPinch.dist > 5 && dist > 0) {
+            camera.setCameraZoom(dgaPinch.scale * (dist / dgaPinch.dist), midX, midY);
+          }
+          return;
+        }
+        if(dgaPan && e.pointerId===dgaPan.pointerId) window.DGA_TableCamera?.setPan(dgaPan.x+e.clientX-dgaPan.downX,dgaPan.y+e.clientY-dgaPan.downY);
+      });
+      function endViewportPan(e) {
+        dgaActivePointers.delete(e.pointerId);
+        if (dgaPinch && dgaActivePointers.size < 2) {
+          dgaPinch = null;
+          if (dgaActivePointers.size === 1) {
+            const [remId, remPt] = dgaActivePointers.entries().next().value;
+            const state = window.DGA_TableCamera?.getCameraState?.();
+            if (state) dgaPan = { pointerId: remId, downX: remPt.x, downY: remPt.y, x: state.x, y: state.y };
+          }
+        }
+        if(dgaPan && e.pointerId===dgaPan.pointerId) dgaPan=null;
+        try { if(viewport.hasPointerCapture(e.pointerId)) viewport.releasePointerCapture(e.pointerId); } catch (_) {}
+      }
       viewport.addEventListener("pointerup",endViewportPan);viewport.addEventListener("pointercancel",endViewportPan);
       window.addEventListener("pointerup",endViewportPan);
       viewport.addEventListener("wheel",function(e){e.preventDefault();if(!e.deltaY)return;const pixels=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?viewport.clientHeight:1),camera=window.DGA_TableCamera;if(camera)camera.setCameraZoom(camera.getCameraState().targetScale*Math.exp(-pixels*.0015),e.clientX,e.clientY);},{passive:false});
     }
     if(zoomInBtn)zoomInBtn.addEventListener("click",()=>{const camera=window.DGA_TableCamera;if(camera)camera.setCameraZoom(camera.getCameraState().targetScale+.15);});
     if(zoomOutBtn)zoomOutBtn.addEventListener("click",()=>{const camera=window.DGA_TableCamera;if(camera)camera.setCameraZoom(camera.getCameraState().targetScale-.15);});
-    if(zoomResetBtn)zoomResetBtn.addEventListener("click",()=>window.DGA_TableCamera?.resetCameraSmoothly(window.DGA_LayoutCAD?.isCADActive()?null:dgaActiveTableRoom));
+    const resetCamAction = () => window.DGA_TableCamera?.resetCameraSmoothly(window.DGA_LayoutCAD?.isCADActive()?null:dgaActiveTableRoom);
+    if(zoomResetBtn)zoomResetBtn.addEventListener("click", resetCamAction);
+    document.getElementById("dga_viewport_zoom_pct")?.addEventListener("click", resetCamAction);
     document.getElementById("dga_btn_rotate_left")?.addEventListener("click",()=>rotateTable(-90));
     document.getElementById("dga_btn_rotate_right")?.addEventListener("click",()=>rotateTable(90));
     //=========This code for "Table camera pan zoom and rotation controls"=========
 
-//=========This code for "Compact Viewport Controls Dock Toggle and Auto-Dismiss"=========
+//=========This code for "Analog Camera Controller and Secondary Tray Toggle"=========
     const dockToggleBtn = document.getElementById("dga_btn_toggle_viewport_dock");
     const dockControls = document.getElementById("dga_viewport_controls");
+    const analogKnob = document.getElementById("dga_analog_knob");
+    const analogGlow = document.getElementById("dga_analog_glow");
     if (dockToggleBtn && dockControls) {
-      const tray = document.getElementById("dga_viewport_dock_tray");
       const close = () => {
         dockControls.classList.add("dga_viewport_dock_collapsed");
         dockToggleBtn.classList.remove("dga_bubble_active");
         dockToggleBtn.setAttribute("aria-expanded", "false");
         dockControls.style.zIndex = "";
       };
-      window.DGA_Utilities?.floatingHud.register("zoom", { trigger: dockToggleBtn, mover: dockControls,
-        panel: tray, isOpen: () => !dockControls.classList.contains("dga_viewport_dock_collapsed"), close });
+
+      const maxRadius = 16;
+      const deadZone = 4;
+      const maxSpeedPxPerSec = 780;
+      let stickState = null;
+      let stickRaf = null;
+      let lastStickTick = 0;
+      let suppressNextClick = false;
+
+      const updateStickVisual = (dx, dy, dist) => {
+        if (analogKnob) analogKnob.style.transform = `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px)`;
+        if (analogGlow) {
+          if (dist > deadZone) {
+            const deg = Math.round((Math.atan2(dy, dx) * 180) / Math.PI + 90);
+            analogGlow.style.opacity = String(Math.min(1, dist / maxRadius));
+            analogGlow.style.background = `conic-gradient(from ${deg - 35}deg, rgba(56, 189, 248, 0.85) 0deg, rgba(56, 189, 248, 0.15) 70deg, transparent 120deg, transparent 360deg)`;
+          } else {
+            analogGlow.style.opacity = "0";
+          }
+        }
+      };
+
+      const stepAnalogPan = (now) => {
+        if (!stickState) { stickRaf = null; return; }
+        const dt = lastStickTick ? Math.min(0.05, (now - lastStickTick) / 1000) : 0.016;
+        lastStickTick = now;
+        const { dx, dy, dist } = stickState;
+        if (dist > deadZone) {
+          const camera = window.DGA_TableCamera;
+          const norm = Math.min(1, (dist - deadZone) / (maxRadius - deadZone));
+          const speed = Math.pow(norm, 1.35) * maxSpeedPxPerSec;
+          const vx = (dx / dist) * speed * dt;
+          const vy = (dy / dist) * speed * dt;
+          const cur = camera?.getCameraState?.();
+          if (cur) camera.setPan(cur.x - vx, cur.y - vy);
+        }
+        stickRaf = requestAnimationFrame(stepAnalogPan);
+      };
+
+      const endStickDrag = (e) => {
+        if (!stickState || stickState.pointerId !== e.pointerId) return;
+        const wasDragged = stickState.moved;
+        stickState = null;
+        if (stickRaf !== null) { cancelAnimationFrame(stickRaf); stickRaf = null; }
+        lastStickTick = 0;
+        dockToggleBtn.classList.remove("dga_analog_dragging");
+        updateStickVisual(0, 0, 0);
+        try { if (dockToggleBtn.hasPointerCapture(e.pointerId)) dockToggleBtn.releasePointerCapture(e.pointerId); } catch (_) {}
+        if (wasDragged) {
+          suppressNextClick = true;
+          setTimeout(() => { suppressNextClick = false; }, 60);
+        }
+      };
+
+      dockToggleBtn.addEventListener("pointerdown", function (e) {
+        if (e.button !== undefined && e.button !== 0) return;
+        e.stopPropagation();
+        const rect = dockToggleBtn.getBoundingClientRect();
+        const cx = rect.left + rect.width / 2;
+        const cy = rect.top + rect.height / 2;
+        window.DGA_TableCamera?.stopCameraAnimation?.();
+        stickState = { pointerId: e.pointerId, cx, cy, dx: 0, dy: 0, dist: 0, moved: false };
+        lastStickTick = performance.now();
+        dockToggleBtn.classList.add("dga_analog_dragging");
+        try { dockToggleBtn.setPointerCapture(e.pointerId); } catch (_) {}
+        if (stickRaf === null) stickRaf = requestAnimationFrame(stepAnalogPan);
+      });
+
+      dockToggleBtn.addEventListener("pointermove", function (e) {
+        if (!stickState || stickState.pointerId !== e.pointerId) return;
+        const rawX = e.clientX - stickState.cx;
+        const rawY = e.clientY - stickState.cy;
+        const rawDist = Math.hypot(rawX, rawY);
+        if (rawDist > deadZone) stickState.moved = true;
+        const clampedDist = Math.min(maxRadius, rawDist);
+        const dx = rawDist > 0 ? (rawX / rawDist) * clampedDist : 0;
+        const dy = rawDist > 0 ? (rawY / rawDist) * clampedDist : 0;
+        stickState.dx = dx;
+        stickState.dy = dy;
+        stickState.dist = clampedDist;
+        updateStickVisual(dx, dy, clampedDist);
+      });
+
+      dockToggleBtn.addEventListener("pointerup", endStickDrag);
+      dockToggleBtn.addEventListener("pointercancel", endStickDrag);
+
       dockToggleBtn.addEventListener("click", function (e) {
         e.stopPropagation();
+        if (suppressNextClick) { suppressNextClick = false; return; }
         if (!dockControls.classList.contains("dga_viewport_dock_collapsed")) return close();
         dockControls.classList.remove("dga_viewport_dock_collapsed");
         dockControls.style.zIndex = "2000";
         dockToggleBtn.classList.add("dga_bubble_active");
         dockToggleBtn.setAttribute("aria-expanded", "true");
-        window.DGA_Utilities?.floatingHud.open("zoom");
+        window.DGA_Utilities?.floatingHud?.open?.("zoom");
+      });
+
+      document.getElementById("dga_viewport_dock_tray")?.addEventListener("click", function (e) {
+        if (e.target.closest("button:not(:disabled)")) {
+          setTimeout(close, 120);
+        }
       });
 
       document.addEventListener("pointerdown", function (e) {
@@ -145,8 +281,16 @@ window.DGA_TableViewport = (function () {
         }
       });
     }
+//=========This code for "Analog Camera Controller and Secondary Tray Toggle"=========
 
     if (undoBtn) undoBtn.addEventListener("click", executeSafeUndoStep);
+
+    //=========This code for "Game-Agnostic How to Play Button Binding"=========
+    document.getElementById("dga_btn_how_to_play")?.addEventListener("click", function () {
+      const gameMeta = window.DGA_Loader?.getCurrentGame?.();
+      window.DGA_Utilities?.openHowToPlayModal?.(gameMeta);
+    });
+    //=========This code for "Game-Agnostic How to Play Button Binding"=========
 
     if (toggleHandBtn) {
       toggleHandBtn.addEventListener("click", function () {
@@ -202,6 +346,9 @@ window.DGA_TableViewport = (function () {
     //=========This code for "Apply saved table bounds before mounting"=========
     const bounds=layoutConfig?.__table_bounds || {width:2400,height:1600};
     applyTableBounds(bounds.width,bounds.height);
+    //=========This code for "Auto-Zoom-Out to Fit Full Table on Launch"=========
+    requestAnimationFrame(() => window.DGA_TableCamera?.fitTableToViewport?.(roomObj, true));
+    //=========This code for "Auto-Zoom-Out to Fit Full Table on Launch"=========
     //=========This code for "Table surface shape, background, and layered FX renderer"=========
     if(layoutConfig.__table_surface && typeof layoutConfig.__table_surface === "object") applyTableSurfaceConfig(layoutConfig.__table_surface);
     //=========This code for "Table surface shape, background, and layered FX renderer"=========

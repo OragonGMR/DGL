@@ -124,6 +124,7 @@ window.DGA_LogicForgerUI = (function () {
           //=========This code for "Card Effects & Game Logic Blueprint Toolbar Buttons"=========
           '<button type="button" class="dga_btn dga_btn_secondary" id="dga_lf_btn_card_effects">🃏 Card Effects</button>' +
           '<button type="button" class="dga_btn dga_btn_secondary" id="dga_lf_btn_game_blueprint">📖 Game Logic Blueprint</button>' +
+          '<button type="button" class="dga_btn dga_btn_secondary" id="dga_lf_btn_how_to_play">❓ How to Play JSON</button>' +
           //=========This code for "Card Effects & Game Logic Blueprint Toolbar Buttons"=========
           '<button type="button" class="dga_btn dga_btn_secondary" id="dga_lf_btn_json">📋 View / Edit Full JSON</button>' +
           //=========This code for "Merge / Upsert JSON Patch Toolbar Button"=========
@@ -227,6 +228,7 @@ window.DGA_LogicForgerUI = (function () {
     //=========This code for "Bind Card Effects & Game Logic Blueprint Toolbar Buttons"=========
     document.getElementById("dga_lf_btn_card_effects")?.addEventListener("click", openCardEffectsModal);
     document.getElementById("dga_lf_btn_game_blueprint")?.addEventListener("click", openGameBlueprintModal);
+    document.getElementById("dga_lf_btn_how_to_play")?.addEventListener("click", openHowToPlayEditorModal);
     //=========This code for "Bind Card Effects & Game Logic Blueprint Toolbar Buttons"=========
 
     document.getElementById("dga_lf_btn_add_var")?.addEventListener("click", () => {
@@ -2445,6 +2447,94 @@ window.DGA_LogicForgerUI = (function () {
     }
   }
   //=========This code for "Game Logic Blueprint Reader & Editor Modal in Logic Forger"=========
+
+  //=========This code for "How to Play JSON Editor Modal in Logic Forger"=========
+  function openHowToPlayEditorModal() {
+    let modal = document.getElementById("dga_lf_htp_modal");
+    if (!modal) {
+      modal = document.createElement("div");
+      modal.id = "dga_lf_htp_modal";
+      modal.className = "dga_modal_backdrop";
+      modal.style.zIndex = "12000";
+      modal.innerHTML =
+        '<div class="dga_modal_card" style="width:min(820px,95vw); max-height:90vh; display:flex; flex-direction:column; gap:10px; background:#0f172a; border:1px solid #334155; padding:16px; border-radius:10px;">' +
+          '<div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">' +
+            '<h3 style="margin:0; color:#38bdf8;">❓ How to Play JSON (<span id="dga_lf_htp_game_label"></span>)</h3>' +
+            '<div style="display:flex; gap:6px;">' +
+              '<button type="button" class="dga_btn dga_btn_secondary" id="dga_lf_htp_starter" style="font-size:12px;">✨ Starter Template</button>' +
+              '<button type="button" class="dga_btn dga_btn_secondary" id="dga_lf_htp_close" style="font-size:12px;">Close ✕</button>' +
+            '</div>' +
+          '</div>' +
+          '<p style="margin:0; font-size:12px; color:#94a3b8;">Edit the bilingual player guide JSON stored in <code>logic_config.how_to_play</code>. Optional <code>highlightDomId</code> adds a "Show on Table" button that pans &amp; highlights that element.</p>' +
+          '<textarea id="dga_lf_htp_textarea" spellcheck="false" style="width:100%; height:52vh; background:#020617; color:#e2e8f0; border:1px solid #334155; border-radius:8px; padding:10px; font-family:monospace; font-size:12px; resize:vertical;"></textarea>' +
+          '<div id="dga_lf_htp_err" style="color:#f87171; font-size:12px; display:none;"></div>' +
+          '<div style="display:flex; justify-content:flex-end; gap:8px;">' +
+            '<button type="button" class="dga_btn dga_btn_primary" id="dga_lf_htp_apply">✅ Apply to Config</button>' +
+          '</div>' +
+        '</div>';
+      document.body.appendChild(modal);
+      modal.querySelector("#dga_lf_htp_close").addEventListener("click", () => { modal.style.display = "none"; });
+      modal.querySelector("#dga_lf_htp_starter").addEventListener("click", () => {
+        const starter = {
+          title_en: "How to Play",
+          title_ar: "طريقة اللعب",
+          summary_en: "Quick overview of the goal and how this table works.",
+          summary_ar: "نظرة سريعة على الهدف وكيفية اللعب على هذه الطاولة.",
+          sections: [
+            {
+              id: "overview",
+              icon: "🎯",
+              tab_en: "Goal & Setup",
+              tab_ar: "الهدف والإعداد",
+              items: [
+                { title_en: "Objective", title_ar: "الهدف", body_en: "Explain how to win.", body_ar: "اشرح كيفية الفوز." }
+              ]
+            },
+            {
+              id: "turn_flow",
+              icon: "🔄",
+              tab_en: "Turn Flow",
+              tab_ar: "مسار الدور",
+              items: [
+                { title_en: "On Your Turn", title_ar: "في دورك", body_en: "Step-by-step actions.", body_ar: "الخطوات بالترتيب.", highlightDomId: "" }
+              ]
+            },
+            {
+              id: "controls",
+              icon: "🎮",
+              tab_en: "Controls",
+              tab_ar: "التحكم",
+              items: [
+                { title_en: "Hand & Table Cards", title_ar: "بطاقات اليد والطاولة", body_en: "Tap vs. Hold behavior.", body_ar: "الضغط السريع مقابل الضغط المطول." }
+              ]
+            }
+          ]
+        };
+        modal.querySelector("#dga_lf_htp_textarea").value = JSON.stringify(starter, null, 2);
+      });
+      modal.querySelector("#dga_lf_htp_apply").addEventListener("click", () => {
+        const errEl = modal.querySelector("#dga_lf_htp_err");
+        errEl.style.display = "none";
+        try {
+          const parsed = JSON.parse(modal.querySelector("#dga_lf_htp_textarea").value || "{}");
+          if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) throw new Error("Root must be a JSON object.");
+          const unwrapped = (parsed.how_to_play && typeof parsed.how_to_play === "object" && !Array.isArray(parsed.how_to_play)) ? parsed.how_to_play : parsed;
+          st().logicConfig.how_to_play = unwrapped;
+          markDirty();
+          modal.style.display = "none";
+        } catch (err) {
+          errEl.textContent = "Invalid JSON: " + (err?.message || err);
+          errEl.style.display = "block";
+        }
+      });
+    }
+    const cfg = st().logicConfig || {};
+    modal.querySelector("#dga_lf_htp_game_label").textContent = st().gameId || "global";
+    modal.querySelector("#dga_lf_htp_err").style.display = "none";
+    modal.querySelector("#dga_lf_htp_textarea").value = JSON.stringify(cfg.how_to_play || { title_en: "", title_ar: "", summary_en: "", summary_ar: "", sections: [] }, null, 2);
+    modal.style.display = "flex";
+  }
+  //=========This code for "How to Play JSON Editor Modal in Logic Forger"=========
 
   function openJsonEditorModal() {
     let modal = document.getElementById("dga_lf_json_modal");

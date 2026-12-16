@@ -163,9 +163,11 @@ window.DGA_RuntimeState = (function () {
               ownerSeat: lr.ownerSeat ?? null,
               hideWhenSeatEmpty: Boolean(lr.hideWhenSeatEmpty),
               layoutMode: socket.layout_mode || "top_card",
-              tuckDirection: "down",
-              tuckUnit: "px",
+              tuckDirection: socket.tuck_direction || "down",
+              tuckUnit: socket.tuck_unit || "px",
               tuckStep: Number(socket.tuck_step) || 24,
+              tuckKeepSize: socket.tuck_keep_size !== false,
+              constrainCardAspect: socket.constrain_card_aspect === true,
               autoFlipFaceUp: true,
               showCountBadge: false
             };

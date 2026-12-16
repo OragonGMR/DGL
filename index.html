@@ -95,7 +95,16 @@
 
     <div class="dga_lobby_split_layout" id="dga_lobby_split_layout">
       <section class="dga_catalog_section" id="dga_catalog_section">
-        <h2 class="dga_section_heading" data-dga-i18n="heading_game_catalog">Board Game Catalog</h2>
+        <!-- //=========This code for "Catalog Header with Manual Thumbnail Size Switcher"========= -->
+        <div class="dga_catalog_header">
+          <h2 class="dga_section_heading" data-dga-i18n="heading_game_catalog">Board Game Catalog</h2>
+          <div class="dga_catalog_view_switcher" id="dga_catalog_view_switcher" role="group" aria-label="Catalog thumbnail size">
+            <button type="button" class="dga_btn dga_catalog_view_btn dga_catalog_view_active" data-view-size="lg" data-dga-i18n="view_lg" title="Large Thumbnails">Large</button>
+            <button type="button" class="dga_btn dga_catalog_view_btn" data-view-size="md" data-dga-i18n="view_md" title="Medium Thumbnails">Medium</button>
+            <button type="button" class="dga_btn dga_catalog_view_btn" data-view-size="sm" data-dga-i18n="view_sm" title="Small Thumbnails">Small</button>
+          </div>
+        </div>
+        <!-- //=========This code for "Catalog Header with Manual Thumbnail Size Switcher"========= -->
         <div class="dga_catalog_grid" id="dga_catalog_grid"></div>
       </section>
 
@@ -121,6 +130,9 @@
     <div id="dga_roster_desktop_home"><div class="dga_seats_perimeter" id="dga_seats_perimeter"></div></div>
     <button type="button" class="dga_btn dga_mobile_roster_trigger" id="dga_mobile_roster_trigger"
       aria-controls="dga_mobile_roster_sheet" aria-expanded="false" aria-label="Player roster">👥 [0/0]</button>
+    <!-- //=========This code for "Game-Agnostic How to Play Trigger Button"========= -->
+    <button type="button" class="dga_btn dga_how_to_play_trigger" id="dga_btn_how_to_play" title="How to Play" aria-label="How to Play">❓ <span data-dga-i18n="btn_how_to_play">How to Play</span></button>
+    <!-- //=========This code for "Game-Agnostic How to Play Trigger Button"========= -->
     <section class="dga_mobile_roster_sheet dga_hidden" id="dga_mobile_roster_sheet" aria-label="Player roster">
       <div class="dga_mobile_roster_header">
         <strong id="dga_mobile_roster_title">Players</strong>
@@ -146,23 +158,27 @@
       </div>
     </section>
 
-<!-- //=========This code for "Compacted Collapsible Viewport and Safe Undo Controls Dock"========= -->
+<!-- //=========This code for "Analog Camera Controller and Quick Zoom Bar"========= -->
     <div class="dga_viewport_controls dga_viewport_dock_collapsed" id="dga_viewport_controls">
-      <button class="dga_btn dga_btn_icon dga_viewport_dock_toggle" id="dga_btn_toggle_viewport_dock" title="Camera & Controls">🔍</button>
-      <div class="dga_viewport_dock_tray" id="dga_viewport_dock_tray">
-        <button class="dga_btn dga_btn_icon" id="dga_btn_zoom_in" title="Zoom In">+</button>
-        <button class="dga_btn dga_btn_icon" id="dga_btn_zoom_out" title="Zoom Out">-</button>
-        <!-- //=========This code for "Live camera zoom percentage indicator"========= -->
-        <span id="dga_viewport_zoom_pct" style="font-size:11px;font-weight:700;color:#38bdf8;min-width:38px;text-align:center;user-select:none;" title="Current Camera Zoom">100%</span>
-        <!-- //=========This code for "Live camera zoom percentage indicator"========= -->
-        <!-- //=========This code for "Table rotation controls"========= -->
-        <button class="dga_btn dga_btn_icon" id="dga_btn_rotate_left" title="Rotate Table Left 90°">↺ 90°</button>
-        <button class="dga_btn dga_btn_icon" id="dga_btn_rotate_right" title="Rotate Table Right 90°">↻ 90°</button>
-        <!-- //=========This code for "Table rotation controls"========= -->
-        <button class="dga_btn dga_btn_icon" id="dga_btn_zoom_reset" title="Reset Camera" data-dga-i18n="btn_reset_cam">Reset</button>
-        <button class="dga_btn dga_btn_secondary" id="dga_btn_safe_undo" disabled data-dga-i18n="btn_safe_undo">Undo Step</button>
+      <div class="dga_viewport_zoom_bar" id="dga_viewport_zoom_bar">
+        <button type="button" class="dga_btn dga_btn_icon dga_zoom_quick_btn" id="dga_btn_zoom_out" title="Zoom Out">−</button>
+        <button type="button" class="dga_zoom_pct_btn" id="dga_viewport_zoom_pct" title="Reset Camera to Fit">100%</button>
+        <button type="button" class="dga_btn dga_btn_icon dga_zoom_quick_btn" id="dga_btn_zoom_in" title="Zoom In">+</button>
+      </div>
+      <div class="dga_viewport_stick_row">
+        <button type="button" class="dga_viewport_dock_toggle dga_analog_base" id="dga_btn_toggle_viewport_dock" title="Hold & Drag to Pan Camera | Tap for Rotate & Reset" aria-label="Camera Analog Controller" aria-expanded="false">
+          <span class="dga_analog_glow" id="dga_analog_glow"></span>
+          <span class="dga_analog_knob" id="dga_analog_knob"></span>
+        </button>
+        <div class="dga_viewport_dock_tray" id="dga_viewport_dock_tray">
+          <button type="button" class="dga_btn dga_btn_icon" id="dga_btn_rotate_left" title="Rotate Table Left 90°">↺ 90°</button>
+          <button type="button" class="dga_btn dga_btn_icon" id="dga_btn_rotate_right" title="Rotate Table Right 90°">↻ 90°</button>
+          <button type="button" class="dga_btn dga_btn_icon" id="dga_btn_zoom_reset" title="Reset Camera" data-dga-i18n="btn_reset_cam">Reset</button>
+          <button type="button" class="dga_btn dga_btn_secondary" id="dga_btn_safe_undo" disabled data-dga-i18n="btn_safe_undo">Undo Step</button>
+        </div>
       </div>
     </div>
+<!-- //=========This code for "Analog Camera Controller and Quick Zoom Bar"========= -->
 
     <!-- Floating Ghost Preview Confirm / Cancel Prompt -->
     <div class="dga_ghost_confirm_bar dga_hidden" id="dga_ghost_confirm_bar">
