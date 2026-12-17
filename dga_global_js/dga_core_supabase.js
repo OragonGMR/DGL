@@ -13,6 +13,14 @@ window.DGA_Supabase = (function () {
   let dgaLobbyChannel = null;
   let dgaIsOfflineDemo = true;
   let dgaAuthTransition = false;
+  //=========This code for "Per-Tab Anonymous Supabase Identity"=========
+  let dgaAnonymousUserId = null;
+  function createGuestAuthClient() {
+    return window.supabase.createClient(DGA_SUPABASE_URL, DGA_SUPABASE_ANON_KEY, {
+      auth: { storage: window.sessionStorage, storageKey: "dga-guest-auth-session" }
+    });
+  }
+  //=========This code for "Per-Tab Anonymous Supabase Identity"=========
   // A fresh page instance avoids duplicated sessionStorage IDs in cloned tabs.
   const dgaTabInstanceId = typeof crypto !== "undefined" && crypto.randomUUID
     ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2);
@@ -40,6 +48,11 @@ window.DGA_Supabase = (function () {
       ) {
         dgaClient = window.supabase.createClient(DGA_SUPABASE_URL, DGA_SUPABASE_ANON_KEY);
         dgaIsOfflineDemo = false;
+        //=========This code for "Preserve Registered Sessions and Restore Tab Guest Sessions"=========
+        const { data: existing, error: existingError } = await dgaClient.auth.getSession();
+        if (existingError) throw existingError;
+        if (!existing?.session) dgaClient = createGuestAuthClient();
+        //=========This code for "Preserve Registered Sessions and Restore Tab Guest Sessions"=========
         await fetchAuthenticatedProfile();
       } else {
         dgaIsOfflineDemo = true;
@@ -60,10 +73,28 @@ window.DGA_Supabase = (function () {
     if (!dgaClient) return dgaCurrentUserProfile;
     const { data: sessionData, error: sessionError } = await dgaClient.auth.getSession();
     if (sessionError) throw sessionError;
-    const { data: authData, error: authError } = sessionData?.session
+    //=========This code for "Create and Restore Anonymous Guest Sessions"=========
+    let session = sessionData?.session || null;
+    if (!session) {
+      const { data, error } = await dgaClient.auth.signInAnonymously();
+      if (error) {
+        console.warn("[DGA_Supabase] Anonymous guest sign-in unavailable:", error);
+        dgaAnonymousUserId = null;
+        restoreGuestProfile();
+        return dgaCurrentUserProfile;
+      }
+      session = data?.session || null;
+    }
+    const { data: authData, error: authError } = session
       ? await dgaClient.auth.getUser()
       : { data: null };
     if (authError) throw authError;
+    dgaAnonymousUserId = authData?.user?.is_anonymous === true ? authData.user.id : null;
+    if (dgaAnonymousUserId) {
+      restoreGuestProfile();
+      return dgaCurrentUserProfile;
+    }
+    //=========This code for "Create and Restore Anonymous Guest Sessions"=========
     if (authData && authData.user) {
       const { data: profileRow } = await dgaClient
         .from("dga_profiles")
@@ -88,17 +119,22 @@ window.DGA_Supabase = (function () {
     } catch (error) {
       console.warn("[DGA_Supabase] Could not restore the guest profile:", error);
     }
-    if (savedGuest?.account_role === "guest" && savedGuest.id) dgaCurrentUserProfile = savedGuest;
-    else setGuestProfile();
+    //=========This code for "Bind Guest Profile to Anonymous Auth Identity"=========
+    if (savedGuest?.account_role === "guest" && savedGuest.id) {
+      dgaCurrentUserProfile = { ...savedGuest, id: dgaAnonymousUserId || savedGuest.id,
+        account_role: "guest", is_developer: false };
+      sessionStorage.setItem("dga_guest_profile", JSON.stringify(dgaCurrentUserProfile));
+    } else setGuestProfile();
+    //=========This code for "Bind Guest Profile to Anonymous Auth Identity"=========
   }
 
   function setGuestProfile(customName) {
     const guestNum = Math.floor(1000 + Math.random() * 9000);
     const chosenName = (customName && customName.trim()) ? customName.trim() : ("Guest_" + guestNum);
-    const guestId = dgaCurrentUserProfile.account_role === "guest" &&
+    const guestId = dgaAnonymousUserId || (dgaCurrentUserProfile.account_role === "guest" &&
       dgaCurrentUserProfile.id !== "00000000-0000-4000-8000-000000000000"
       ? dgaCurrentUserProfile.id
-      : "00000000-0000-4000-8000-" + (window.crypto?.randomUUID?.().slice(-12) || Date.now().toString().slice(-12));
+      : "00000000-0000-4000-8000-" + (window.crypto?.randomUUID?.().slice(-12) || Date.now().toString().slice(-12)));
     dgaCurrentUserProfile = {
       id: guestId,
       dga_username: chosenName,
@@ -369,8 +405,14 @@ window.DGA_Supabase = (function () {
         const { error } = await dgaClient.auth.signOut();
         if (error) throw error;
       }
-      restoreGuestProfile();
+      //=========This code for "Return to Anonymous Guest After Sign Out"=========
+      dgaAnonymousUserId = null;
+      if (dgaClient && !dgaIsOfflineDemo) {
+        dgaClient = createGuestAuthClient();
+        await fetchAuthenticatedProfile();
+      } else restoreGuestProfile();
       refreshProfileControls();
+      //=========This code for "Return to Anonymous Guest After Sign Out"=========
       const ar = window.DGA_I18n?.getLanguage() === "ar";
       window.DGA_Utilities?.showCustomDialog({ icon: "🚪", title: ar ? "تم تسجيل الخروج" : "Signed Out", message: ar ? "أنت الآن في وضع الضيف." : "You are now using a guest session." });
     } catch (error) {

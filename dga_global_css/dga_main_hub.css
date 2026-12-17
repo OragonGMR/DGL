@@ -1755,7 +1755,7 @@
 /*=========This code for "Analog Camera Controller and Quick Zoom Bar"=========*/
 .dga_viewport_controls {
   position: fixed;
-  top: 64px;
+  top: 108px;
   left: 14px;
   display: flex;
   flex-direction: column;
@@ -1770,6 +1770,10 @@
 }
 
 .dga_viewport_zoom_bar {
+  position: fixed;
+  top: 64px;
+  left: 14px;
+  z-index: 850;
   display: flex;
   align-items: center;
   gap: 4px;
@@ -1779,6 +1783,14 @@
   padding: 3px 5px;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
   backdrop-filter: blur(6px);
+}
+
+.dga_hud_repositioning {
+  outline: 2px dashed #38bdf8 !important;
+  outline-offset: 3px;
+  box-shadow: 0 0 18px rgba(56, 189, 248, 0.65) !important;
+  cursor: grabbing !important;
+  z-index: 2500 !important;
 }
 
 .dga_zoom_quick_btn {
@@ -1942,16 +1954,13 @@
   z-index: 3200;
   background: transparent;
   pointer-events: none;
-  display: flex;
-  align-items: flex-start;
-  justify-content: flex-end;
-  padding: 138px 14px 14px 14px;
+  padding: 0;
 }
 
 .dga_htp_modal_card {
   pointer-events: auto;
-  width: min(440px, calc(100vw - 28px));
-  max-height: calc(100vh - 160px);
+  width: min(440px, calc(100vw - 24px));
+  max-height: calc(100vh - 24px);
   display: flex;
   flex-direction: column;
   background: rgba(15, 23, 42, 0.94);
@@ -2197,3 +2206,18 @@
   font-size: 0.66rem;
 }
 /*=========This code for "Catalog Header and Manual Large/Medium/Small Thumbnail Views"=========*/
+
+
+/*=========This code for "Center stat_display role text vertically and horizontally"=========*/
+[data-dga-role="stat_display"] {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  font-size: 1.5rem;
+  font-weight: 800;
+  line-height: 1;
+  padding: 4px;
+  box-sizing: border-box;
+}
+/*=========This code for "Center stat_display role text vertically and horizontally"=========*/

@@ -778,31 +778,33 @@ window.DGA_Utilities = (function () {
       return { top: Math.max(margin, (nav?.bottom || 0) + 8), bottom: bottom - height };
     }
     function place(item, desiredX, desiredY, snap) {
-      if (!visible(item.trigger)) return;
-      const rect = item.trigger.getBoundingClientRect();
+      if (!visible(item.mover)) return;
+      const rect = item.mover.getBoundingClientRect();
       const lim = limits(rect.height);
       let left = clamp(desiredX, margin, innerWidth - rect.width - margin);
       if (snap) left = clamp(desiredX + rect.width / 2 < innerWidth / 2 ? margin : innerWidth - rect.width - margin,
         margin, innerWidth - rect.width - margin);
       let top = clamp(desiredY, lim.top, lim.bottom);
-      {
-        const others = [...items.values()].filter((other) => other !== item && visible(other.trigger))
-          .map((other) => other.trigger.getBoundingClientRect());
+      if (snap) {
+        const others = [...items.values()].filter((other) => other !== item && visible(other.mover))
+          .map((other) => other.mover.getBoundingClientRect());
         const findSlot = (edge) => {
           const occupied = others.filter((other) => edge < other.right + gap && edge + rect.width + gap > other.left);
-          return [top, ...occupied.flatMap((other) => [other.top - rect.height - gap, other.bottom + gap])]
+          return [top, lim.top, lim.bottom, ...occupied.flatMap((other) => [other.top - rect.height - gap, other.bottom + gap])]
             .map((value) => clamp(value, lim.top, lim.bottom))
             .filter((value) => occupied.every((other) => value + rect.height + gap <= other.top || value >= other.bottom + gap))
             .sort((a, b) => Math.abs(a - desiredY) - Math.abs(b - desiredY))[0];
         };
         let slot = findSlot(left);
-        if (slot === undefined && snap) {
-          const otherEdge = left < innerWidth / 2 ? innerWidth - rect.width - margin : margin;
+        if (slot === undefined) {
+          const otherEdge = clamp(left < innerWidth / 2 ? innerWidth - rect.width - margin : margin,
+            margin, innerWidth - rect.width - margin);
           const alternate = findSlot(otherEdge);
           if (alternate !== undefined) { left = otherEdge; slot = alternate; }
         }
         if (slot !== undefined) top = slot;
       }
+      item.mover.style.position = "fixed";
       item.mover.style.left = left + "px";
       item.mover.style.top = top + "px";
       item.mover.style.right = "auto";
@@ -834,49 +836,70 @@ window.DGA_Utilities = (function () {
       if (items.has(key) || !options.trigger || !options.mover) return;
       const item = { panel: null, isOpen: () => false, isPinned: () => false, close: () => {}, ...options };
       items.set(key, item);
-      //=========This code for "Bubble Drag Tap Reset"=========
-      let drag = null, suppressClick = false, suppressTimer = null;
+      item.trigger.style.touchAction = "none";
+      //=========This code for "Double-Click / Double-Tap Repositioning with Edge Snap"=========
+      let drag = null, suppressClick = false, suppressTimer = null, lastTap = null;
       item.trigger.addEventListener("pointerdown", (event) => {
         if (event.button !== undefined && event.button !== 0) return;
+        const now = Date.now();
+        const isDoubleTap = Boolean(
+          lastTap &&
+          (now - lastTap.time) <= 360 &&
+          Math.hypot(event.clientX - lastTap.x, event.clientY - lastTap.y) <= 24
+        );
+        if (!isDoubleTap) {
+          lastTap = { time: now, x: event.clientX, y: event.clientY };
+          return;
+        }
+        lastTap = null;
+        event.preventDefault();
+        event.stopPropagation();
         if (suppressTimer !== null) clearTimeout(suppressTimer);
         suppressTimer = null;
-        suppressClick = false;
-        const rect = item.trigger.getBoundingClientRect();
+        suppressClick = true;
+        const rect = item.mover.getBoundingClientRect();
         drag = { id: event.pointerId, x: event.clientX, y: event.clientY, left: rect.left, top: rect.top, moved: false };
+        item.mover.classList.add("dga_hud_repositioning");
         try { item.trigger.setPointerCapture(event.pointerId); } catch (_) {}
-      });
+      }, true);
       item.trigger.addEventListener("pointermove", (event) => {
         if (!drag || drag.id !== event.pointerId) return;
+        event.preventDefault();
+        event.stopPropagation();
         const dx = event.clientX - drag.x, dy = event.clientY - drag.y;
-        if (Math.hypot(dx, dy) >= 6) drag.moved = true;
+        if (Math.hypot(dx, dy) >= 4) drag.moved = true;
         if (drag.moved) place(item, drag.left + dx, drag.top + dy, false);
-      });
+      }, true);
       const finish = (event) => {
         if (!drag || drag.id !== event.pointerId) return;
-        if (drag.moved) {
-          suppressClick = true;
-          const rect = item.trigger.getBoundingClientRect();
-          place(item, rect.left, rect.top, true);
-        }
+        event.stopPropagation();
+        item.mover.classList.remove("dga_hud_repositioning");
+        const rect = item.mover.getBoundingClientRect();
+        place(item, rect.left, rect.top, true);
         try { if (item.trigger.hasPointerCapture(event.pointerId)) item.trigger.releasePointerCapture(event.pointerId); } catch (_) {}
         drag = null;
-        suppressTimer = setTimeout(() => { suppressClick = false; suppressTimer = null; }, 50);
+        suppressTimer = setTimeout(() => { suppressClick = false; suppressTimer = null; }, 120);
       };
-      //=========This code for "Bubble Drag Tap Reset"=========
-      item.trigger.addEventListener("pointerup", finish);
-      item.trigger.addEventListener("pointercancel", (event) => { finish(event); suppressClick = false; });
+      //=========This code for "Double-Click / Double-Tap Repositioning with Edge Snap"=========
+      item.trigger.addEventListener("pointerup", finish, true);
+      item.trigger.addEventListener("pointercancel", (event) => { finish(event); suppressClick = false; }, true);
       item.trigger.addEventListener("click", (event) => {
         if (suppressClick) { suppressClick = false; event.preventDefault(); event.stopImmediatePropagation(); }
       }, true);
-      requestAnimationFrame(() => { if (visible(item.trigger)) { const r = item.trigger.getBoundingClientRect(); place(item, r.left, r.top, true); } });
+      requestAnimationFrame(() => { if (visible(item.mover)) { const r = item.mover.getBoundingClientRect(); place(item, r.left, r.top, true); } });
     }
     function layout() {
-      for (const item of items.values()) if (visible(item.trigger)) {
-        const rect = item.trigger.getBoundingClientRect(); place(item, rect.left, rect.top, true);
+      for (const item of items.values()) if (visible(item.mover)) {
+        const rect = item.mover.getBoundingClientRect(); place(item, rect.left, rect.top, true);
       }
     }
+    function setPanel(key, patch) {
+      const item = items.get(key);
+      if (!item || !patch) return;
+      Object.assign(item, patch);
+    }
     window.addEventListener("resize", layout);
-    return { register, open, layout, positionPanel };
+    return { register, setPanel, open, layout, positionPanel };
   })();
   //=========This code for "Shared Floating HUD Bubbles"=========
 
@@ -1030,6 +1053,20 @@ window.DGA_Utilities = (function () {
     backdrop.addEventListener("click", (e) => { if (e.target === backdrop) backdrop.remove(); });
     document.body.appendChild(backdrop);
     renderSection(0);
+    //=========This code for "Position How to Play Panel Next to Trigger via Floating HUD"=========
+    const htpTrigger = document.getElementById("dga_btn_how_to_play");
+    floatingHud.setPanel("how_to_play", {
+      panel: card,
+      isOpen: () => Boolean(backdrop.isConnected),
+      close: () => backdrop.remove()
+    });
+    if (htpTrigger) {
+      floatingHud.open("how_to_play");
+      tabsEl.addEventListener("click", () => {
+        requestAnimationFrame(() => floatingHud.positionPanel(htpTrigger, card));
+      });
+    }
+    //=========This code for "Position How to Play Panel Next to Trigger via Floating HUD"=========
   }
   //=========This code for "Game-Agnostic How to Play Interactive Guide Modal"=========
 

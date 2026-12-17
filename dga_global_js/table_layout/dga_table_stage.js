@@ -266,7 +266,7 @@ window.DGA_TableViewport = (function () {
         dockControls.style.zIndex = "2000";
         dockToggleBtn.classList.add("dga_bubble_active");
         dockToggleBtn.setAttribute("aria-expanded", "true");
-        window.DGA_Utilities?.floatingHud?.open?.("zoom");
+        window.DGA_Utilities?.floatingHud?.open?.("analog");
       });
 
       document.getElementById("dga_viewport_dock_tray")?.addEventListener("click", function (e) {
@@ -286,11 +286,42 @@ window.DGA_TableViewport = (function () {
     if (undoBtn) undoBtn.addEventListener("click", executeSafeUndoStep);
 
     //=========This code for "Game-Agnostic How to Play Button Binding"=========
-    document.getElementById("dga_btn_how_to_play")?.addEventListener("click", function () {
+    const htpBtn = document.getElementById("dga_btn_how_to_play");
+    htpBtn?.addEventListener("click", function () {
       const gameMeta = window.DGA_Loader?.getCurrentGame?.();
       window.DGA_Utilities?.openHowToPlayModal?.(gameMeta);
     });
     //=========This code for "Game-Agnostic How to Play Button Binding"=========
+
+    //=========This code for "Register Zoom Bar, Analog Stick, and How to Play with Floating HUD"=========
+    const zoomBarEl = document.getElementById("dga_viewport_zoom_bar");
+    if (zoomBarEl) {
+      window.DGA_Utilities?.floatingHud?.register?.("zoom", {
+        trigger: zoomBarEl,
+        mover: zoomBarEl
+      });
+    }
+    if (dockToggleBtn && dockControls) {
+      window.DGA_Utilities?.floatingHud?.register?.("analog", {
+        trigger: dockToggleBtn,
+        mover: dockControls,
+        panel: document.getElementById("dga_viewport_dock_tray"),
+        isOpen: () => !dockControls.classList.contains("dga_viewport_dock_collapsed"),
+        close: () => {
+          dockControls.classList.add("dga_viewport_dock_collapsed");
+          dockToggleBtn.classList.remove("dga_bubble_active");
+          dockToggleBtn.setAttribute("aria-expanded", "false");
+          dockControls.style.zIndex = "";
+        }
+      });
+    }
+    if (htpBtn) {
+      window.DGA_Utilities?.floatingHud?.register?.("how_to_play", {
+        trigger: htpBtn,
+        mover: htpBtn
+      });
+    }
+    //=========This code for "Register Zoom Bar, Analog Stick, and How to Play with Floating HUD"=========
 
     if (toggleHandBtn) {
       toggleHandBtn.addEventListener("click", function () {
@@ -347,7 +378,10 @@ window.DGA_TableViewport = (function () {
     const bounds=layoutConfig?.__table_bounds || {width:2400,height:1600};
     applyTableBounds(bounds.width,bounds.height);
     //=========This code for "Auto-Zoom-Out to Fit Full Table on Launch"=========
-    requestAnimationFrame(() => window.DGA_TableCamera?.fitTableToViewport?.(roomObj, true));
+    requestAnimationFrame(() => {
+      window.DGA_TableCamera?.fitTableToViewport?.(roomObj, true);
+      window.DGA_Utilities?.floatingHud?.layout?.();
+    });
     //=========This code for "Auto-Zoom-Out to Fit Full Table on Launch"=========
     //=========This code for "Table surface shape, background, and layered FX renderer"=========
     if(layoutConfig.__table_surface && typeof layoutConfig.__table_surface === "object") applyTableSurfaceConfig(layoutConfig.__table_surface);
@@ -412,6 +446,10 @@ window.DGA_TableViewport = (function () {
         parentContainer = playmatZone;
         nodeClass = "dga_playmat_container dga_cad_spawned";
         nodeHtml = "Playmat Container";
+      } else if (explicitRole === "stat_display") {
+        parentContainer = decksZone;
+        nodeClass = "dga_token_pool dga_cad_spawned dga_stat_display_node";
+        nodeHtml = "0";
       } else if (nodeId.includes("token_pool") || nodeId.includes("token")) {
       //=========This code for "Resolve CAD placeholder class and label from explicit logicRole.role"=========
         parentContainer = decksZone;

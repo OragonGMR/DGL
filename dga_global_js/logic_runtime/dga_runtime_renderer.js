@@ -563,6 +563,8 @@ window.DGA_RuntimeRenderer = (function () {
           const url = window.DGA_CardRenderer.renderCardToDataURL(renderRow, null, { resolution: "thumb", lang, onImageLoad: paint }, face);
           if (url) cardBtn.style.backgroundImage = `url('${url}')`;
         };
+        //=========This code for "Mount Pile Browser Card Button Before Painting Artwork"=========
+        grid.appendChild(cardBtn);
         paint();
         cardBtn.addEventListener("click", () => {
           openContextInspectHd({
@@ -574,7 +576,7 @@ window.DGA_RuntimeRenderer = (function () {
             face
           });
         });
-        grid.appendChild(cardBtn);
+        //=========This code for "Mount Pile Browser Card Button Before Painting Artwork"=========
       });
     }
     modal.classList.remove("dga_hidden");

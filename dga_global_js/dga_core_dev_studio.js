@@ -114,6 +114,7 @@
   function bindLayoutInspectorControls() {
     const toggleDragBtn = document.getElementById("dga_btn_dev_toggle_drag_inspector");
     const openTableCadBtn = document.getElementById("dga_btn_dev_open_table_cad");
+    const mergeLayoutBtn = document.getElementById("dga_btn_dev_merge_layout_json");
     const saveCoordsBtn = document.getElementById("dga_btn_dev_save_layout_coords");
 
     //=========This code for "Dev Studio Tab 5 Direct Layout CAD Launcher"=========
@@ -226,10 +227,158 @@
       });
     }
 
+    let dgaLayoutJsonDirty = false;
+    const setLayoutSaveStatus = (text, color) => {
+      const el = document.getElementById("dga_dev_layout_save_status");
+      if (!el) return;
+      el.textContent = text || "";
+      el.style.color = color || "#10b981";
+      el.style.display = text ? "inline-flex" : "none";
+    };
+    //=========This code for "Dev Studio Tab 5 Merge / Upsert Table Layout JSON Modal"=========
+    const isPlainObj = (v) => Boolean(v && typeof v === "object" && !Array.isArray(v));
+
+    async function loadBaseLayoutForStudioGame() {
+      const mountedId = window.DGA_Loader?.getCurrentGame?.()?.game_id;
+      const stageVisible = Boolean(document.getElementById("dga_table_stage_wrapper") && !document.getElementById("dga_table_stage_wrapper").classList.contains("dga_hidden"));
+      if (stageVisible && (dgaActiveStudioGame === "global" || mountedId === dgaActiveStudioGame)) {
+        return exportCurrentTableCoordinates() || {};
+      }
+      if (dgaActiveStudioGame && dgaActiveStudioGame !== "global" && window.DGA_Supabase && !window.DGA_Supabase.isOfflineDemo()) {
+        try {
+          const { data } = await window.DGA_Supabase.getClient()
+            .from("dga_games_catalog")
+            .select("table_layout_config")
+            .eq("game_id", dgaActiveStudioGame)
+            .maybeSingle();
+          if (data?.table_layout_config) {
+            return typeof data.table_layout_config === "string"
+              ? JSON.parse(data.table_layout_config)
+              : structuredClone(data.table_layout_config);
+          }
+        } catch (_) {}
+      }
+      const cached = window.DGA_Lobby?.getCatalogGames?.()?.find((g) => g.game_id === dgaActiveStudioGame);
+      if (cached?.table_layout_config) {
+        return typeof cached.table_layout_config === "string"
+          ? JSON.parse(cached.table_layout_config)
+          : structuredClone(cached.table_layout_config);
+      }
+      const outEl = document.getElementById("dga_dev_layout_json_output");
+      if (outEl?.value?.trim()) {
+        try { return JSON.parse(outEl.value); } catch (_) {}
+      }
+      return {};
+    }
+
+    function mergeLayoutObjects(base, patch) {
+      const result = structuredClone(isPlainObj(base) ? base : {});
+      Object.entries(patch).forEach(([key, val]) => {
+        if (isPlainObj(val) && isPlainObj(result[key])) {
+          const nextNode = { ...result[key], ...val };
+          if (isPlainObj(result[key].logicRole) && isPlainObj(val.logicRole)) {
+            nextNode.logicRole = { ...result[key].logicRole, ...val.logicRole };
+          }
+          result[key] = nextNode;
+        } else {
+          result[key] = structuredClone(val);
+        }
+      });
+      return result;
+    }
+
+    if (mergeLayoutBtn) {
+      mergeLayoutBtn.addEventListener("click", function () {
+        let modal = document.getElementById("dga_dev_layout_merge_modal");
+        if (!modal) {
+          modal = document.createElement("div");
+          modal.id = "dga_dev_layout_merge_modal";
+          modal.className = "dga_modal_backdrop dga_hidden";
+          modal.style.zIndex = "10800";
+          modal.innerHTML =
+            '<div class="dga_modal_window" style="width:min(660px,94vw);max-height:86vh;display:flex;flex-direction:column;gap:10px;">' +
+              '<div class="dga_modal_header">' +
+                '<h3 style="margin:0;color:#38bdf8;">🔀 Merge / Upsert Table Layout JSON</h3>' +
+                '<button type="button" class="dga_btn dga_btn_danger" id="dga_btn_close_layout_merge">X</button>' +
+              '</div>' +
+              '<p style="margin:0;font-size:12px;color:#94a3b8;">Paste a partial <code>table_layout_config</code> JSON object (specific node IDs, <code>__table_bounds</code>, <code>__table_surface</code>, etc.). Existing nodes and <code>__cover_studio</code> are preserved; matching keys are updated in place.</p>' +
+              '<textarea id="dga_dev_layout_merge_textarea" class="dga_textarea_input" rows="15" spellcheck="false" placeholder=\'{\n  "mind_life_pool": { "left": "840px", "top": "520px" }\n}\' style="font-family:Consolas,monospace;font-size:12px;background:#06090e;color:#e2e8f0;resize:vertical;"></textarea>' +
+              '<div id="dga_dev_layout_merge_error" class="dga_hidden" style="color:#fca5a5;background:#450a0a;border:1px solid #991b1b;border-radius:6px;padding:6px 10px;font-size:12px;"></div>' +
+              '<div style="display:flex;justify-content:flex-end;gap:8px;">' +
+                '<button type="button" class="dga_btn dga_btn_secondary" id="dga_btn_cancel_layout_merge">Cancel</button>' +
+                '<button type="button" class="dga_btn dga_btn_primary" id="dga_btn_apply_layout_merge">🔀 Merge &amp; Apply</button>' +
+              '</div>' +
+            '</div>';
+          document.body.appendChild(modal);
+
+          const closeMerge = () => modal.classList.add("dga_hidden");
+          document.getElementById("dga_btn_close_layout_merge")?.addEventListener("click", closeMerge);
+          document.getElementById("dga_btn_cancel_layout_merge")?.addEventListener("click", closeMerge);
+          modal.addEventListener("pointerdown", (e) => { if (e.target === modal) closeMerge(); });
+
+          document.getElementById("dga_btn_apply_layout_merge")?.addEventListener("click", async () => {
+            const ta = document.getElementById("dga_dev_layout_merge_textarea");
+            const errEl = document.getElementById("dga_dev_layout_merge_error");
+            try {
+              const patch = JSON.parse((ta?.value || "").trim());
+              if (!isPlainObj(patch)) throw new Error("Patch must be a JSON object.");
+              const base = await loadBaseLayoutForStudioGame();
+              const merged = mergeLayoutObjects(base, patch);
+
+              const mountedId = window.DGA_Loader?.getCurrentGame?.()?.game_id;
+              const stageVisible = Boolean(document.getElementById("dga_table_stage_wrapper") && !document.getElementById("dga_table_stage_wrapper").classList.contains("dga_hidden"));
+              if (stageVisible && (dgaActiveStudioGame === "global" || mountedId === dgaActiveStudioGame) && window.DGA_CADPersistence?.importCoordinatesPayload) {
+                window.DGA_CADPersistence.importCoordinatesPayload(merged);
+              }
+              const outEl = document.getElementById("dga_dev_layout_json_output");
+              if (outEl) outEl.value = JSON.stringify(merged, null, 2);
+              dgaLayoutJsonDirty = true;
+              setLayoutSaveStatus("● Unsaved merge", "#fbbf24");
+
+              const liveGame = window.DGA_Loader?.getCurrentGame?.();
+              if (liveGame && (dgaActiveStudioGame === "global" || liveGame.game_id === dgaActiveStudioGame)) {
+                liveGame.table_layout_config = merged;
+              }
+              const cached = window.DGA_Lobby?.getCatalogGames?.()?.find((g) => g.game_id === dgaActiveStudioGame);
+              if (cached) cached.table_layout_config = merged;
+
+              if (errEl) errEl.classList.add("dga_hidden");
+              closeMerge();
+            } catch (err) {
+              if (errEl) {
+                errEl.textContent = err.message || "Invalid JSON patch.";
+                errEl.classList.remove("dga_hidden");
+              }
+            }
+          });
+        }
+        const errEl = document.getElementById("dga_dev_layout_merge_error");
+        const ta = document.getElementById("dga_dev_layout_merge_textarea");
+        if (errEl) { errEl.textContent = ""; errEl.classList.add("dga_hidden"); }
+        if (ta) ta.value = "";
+        modal.classList.remove("dga_hidden");
+        setTimeout(() => ta?.focus(), 40);
+      });
+    }
+    //=========This code for "Dev Studio Tab 5 Merge / Upsert Table Layout JSON Modal"=========
+
     //=========This code for "Save Layout Coordinates to Database Catalog"=========
     if (saveCoordsBtn) {
       saveCoordsBtn.addEventListener("click", async function () {
-        const coords = exportCurrentTableCoordinates();
+        const mountedId = window.DGA_Loader?.getCurrentGame?.()?.game_id;
+        const stageVisible = Boolean(document.getElementById("dga_table_stage_wrapper") && !document.getElementById("dga_table_stage_wrapper").classList.contains("dga_hidden"));
+        let coords = null;
+        const outEl = document.getElementById("dga_dev_layout_json_output");
+        if (dgaLayoutJsonDirty && outEl?.value?.trim()) {
+          try { coords = JSON.parse(outEl.value); } catch (_) { coords = null; }
+        }
+        if (!coords && stageVisible && (dgaActiveStudioGame === "global" || mountedId === dgaActiveStudioGame)) {
+          coords = exportCurrentTableCoordinates();
+        }
+        if (!coords && outEl?.value?.trim()) {
+          try { coords = JSON.parse(outEl.value); } catch (_) { coords = null; }
+        }
+        if (!coords) coords = exportCurrentTableCoordinates();
         let savedToDb = false;
 
         if (window.DGA_Supabase && !window.DGA_Supabase.isOfflineDemo() && dgaActiveStudioGame && dgaActiveStudioGame !== "global") {
@@ -240,18 +389,38 @@
             const existing = await client.from("dga_games_catalog").select("table_layout_config").eq("game_id", targetGameId).maybeSingle();
             if (existing.error || !existing.data) throw existing.error || new Error("Catalog game not found.");
             const mergedPayload = { ...coords };
-            if (Object.hasOwn(existing.data.table_layout_config || {}, "__cover_studio")) mergedPayload.__cover_studio = existing.data.table_layout_config.__cover_studio;
+            if (Object.hasOwn(existing.data.table_layout_config || {}, "__cover_studio") && !Object.hasOwn(mergedPayload, "__cover_studio")) {
+              mergedPayload.__cover_studio = existing.data.table_layout_config.__cover_studio;
+            }
             //=========This code for "Preserve cover blueprint when saving inspector coordinates"=========
-            const { error } = await client
+            const { data, error } = await client
               .from("dga_games_catalog")
               .update({ table_layout_config: mergedPayload })
-              .eq("game_id", targetGameId);
+              .eq("game_id", targetGameId)
+              .select("game_id")
+              .maybeSingle();
 
-            if (!error) savedToDb = true;
+            if (!error && data) {
+              savedToDb = true;
+              dgaLayoutJsonDirty = false;
+              const liveGame = window.DGA_Loader?.getCurrentGame?.();
+              if (liveGame && liveGame.game_id === targetGameId) liveGame.table_layout_config = mergedPayload;
+              const cachedGame = window.DGA_Lobby?.getCatalogGames?.()?.find((g) => g.game_id === targetGameId);
+              if (cachedGame) cachedGame.table_layout_config = mergedPayload;
+              if (stageVisible && mountedId === targetGameId && window.DGA_CADPersistence?.importCoordinatesPayload) {
+                window.DGA_CADPersistence.importCoordinatesPayload(mergedPayload);
+              }
+            } else {
+              throw error || new Error("No catalog row updated (check RLS permissions).");
+            }
           } catch (dbErr) {
             console.warn("Dev Studio: Supabase catalog layout save error:", dbErr);
+            setLayoutSaveStatus("❌ Save Failed", "#ef4444");
+            return;
           }
         }
+
+        setLayoutSaveStatus(savedToDb ? "✅ Saved" : "⚠️ Local Only", savedToDb ? "#10b981" : "#fbbf24");
 
         if (window.DGA_Utilities) {
           window.DGA_Utilities.pushActionLog({

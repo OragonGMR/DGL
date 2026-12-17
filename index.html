@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en" dir="ltr" id="dga_html_root">
 <head>
   <!-- //=========This code for "Document Meta and Core Stylesheets"========= -->
@@ -159,12 +159,12 @@
     </section>
 
 <!-- //=========This code for "Analog Camera Controller and Quick Zoom Bar"========= -->
+    <div class="dga_viewport_zoom_bar" id="dga_viewport_zoom_bar">
+      <button type="button" class="dga_btn dga_btn_icon dga_zoom_quick_btn" id="dga_btn_zoom_out" title="Zoom Out">−</button>
+      <button type="button" class="dga_zoom_pct_btn" id="dga_viewport_zoom_pct" title="Reset Camera to Fit">100%</button>
+      <button type="button" class="dga_btn dga_btn_icon dga_zoom_quick_btn" id="dga_btn_zoom_in" title="Zoom In">+</button>
+    </div>
     <div class="dga_viewport_controls dga_viewport_dock_collapsed" id="dga_viewport_controls">
-      <div class="dga_viewport_zoom_bar" id="dga_viewport_zoom_bar">
-        <button type="button" class="dga_btn dga_btn_icon dga_zoom_quick_btn" id="dga_btn_zoom_out" title="Zoom Out">−</button>
-        <button type="button" class="dga_zoom_pct_btn" id="dga_viewport_zoom_pct" title="Reset Camera to Fit">100%</button>
-        <button type="button" class="dga_btn dga_btn_icon dga_zoom_quick_btn" id="dga_btn_zoom_in" title="Zoom In">+</button>
-      </div>
       <div class="dga_viewport_stick_row">
         <button type="button" class="dga_viewport_dock_toggle dga_analog_base" id="dga_btn_toggle_viewport_dock" title="Hold & Drag to Pan Camera | Tap for Rotate & Reset" aria-label="Camera Analog Controller" aria-expanded="false">
           <span class="dga_analog_glow" id="dga_analog_glow"></span>
@@ -375,10 +375,14 @@
         <p>Enable live table dragging to reposition decks, token pools, and playmat slots on the active table stage.</p>
         <div class="dga_dev_btn_row">
           <!-- //=========This code for "Dev Studio Tab 5 Direct Layout CAD Launcher Button"========= -->
-          <button class="dga_btn dga_btn_primary" id="dga_btn_dev_open_table_cad">🛠️ Open Table in Layout CAD Mode</button>
+          <button class="dga_btn dga_btn_secondary" id="dga_btn_dev_open_table_cad">🛠️ Open Table in Layout CAD Mode</button>
           <!-- //=========This code for "Dev Studio Tab 5 Direct Layout CAD Launcher Button"========= -->
           <button class="dga_btn dga_btn_secondary" id="dga_btn_dev_toggle_drag_inspector">Toggle Table Drag Inspector</button>
-          <button class="dga_btn dga_btn_primary" id="dga_btn_dev_save_layout_coords">Save Coordinates to Catalog</button>
+          <!-- //=========This code for "Dev Studio Tab 5 Merge/Upsert Layout JSON Button"========= -->
+          <button class="dga_btn dga_btn_secondary" id="dga_btn_dev_merge_layout_json">🔀 Merge / Upsert JSON</button>
+          <!-- //=========This code for "Dev Studio Tab 5 Merge/Upsert Layout JSON Button"========= -->
+          <button class="dga_btn dga_btn_primary" id="dga_btn_dev_save_layout_coords">💾 Save Coordinates to Catalog</button>
+          <span id="dga_dev_layout_save_status" style="font-size:12px;font-weight:700;color:#10b981;align-self:center;display:none;"></span>
         </div>
         <textarea class="dga_textarea_input" id="dga_dev_layout_json_output" rows="10" readonly></textarea>
       </div>
@@ -844,7 +848,7 @@
   <!-- //=========This code for "Dedicated layer animations engine"========= -->
   <!--=========This code for "Grunge brush renderer and editor"=========-->
   <script src="dga_global_js/component_forger/dga_forger_grunge.js"></script>
-  <!--=========This code for "Grunge brush renderer and editor"=========-->
+  <!--=========This code for "Grunge brush renderer and editor"========= -->
   <script src="dga_global_js/dga_core_card_renderer.js"></script>
   <!-- //=========This code for "Event-triggered animations and interactive widgets runtime modules"========= -->
   <script src="dga_global_js/dga_core_anim_presets.js"></script>

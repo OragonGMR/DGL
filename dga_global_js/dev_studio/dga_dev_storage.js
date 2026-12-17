@@ -22,23 +22,90 @@ window.DGA_DevStorage = (function () {
     enhanceUploadTabUI();
     initSubfolderAssetExplorer();
 
-    if (filesInput) {
-      filesInput.addEventListener("change", function () {
-        const countSpan = document.getElementById("dga_dev_file_chosen_count");
-        if (!countSpan) return;
-        const count = filesInput.files ? filesInput.files.length : 0;
-        if (count === 0) {
-          countSpan.textContent = "No files selected";
-          countSpan.style.color = "#94a3b8";
-        } else if (count === 1) {
-          countSpan.textContent = filesInput.files[0].name;
-          countSpan.style.color = "#38bdf8";
-        } else {
-          countSpan.textContent = count + " files selected";
-          countSpan.style.color = "#38bdf8";
+    //=========This code for "Sync and Accumulate Selected or Dropped Upload Files"=========
+    const updateSelectedFilesCount = () => {
+      const countSpan = document.getElementById("dga_dev_file_chosen_count");
+      const clearBtn = document.getElementById("dga_dev_file_clear_btn");
+      if (!countSpan) return;
+      const count = filesInput?.files ? filesInput.files.length : 0;
+      if (count === 0) {
+        countSpan.textContent = "No files selected";
+        countSpan.style.color = "#94a3b8";
+        if (clearBtn) clearBtn.style.display = "none";
+      } else if (count === 1) {
+        countSpan.textContent = "1 file selected (" + filesInput.files[0].name + ")";
+        countSpan.style.color = "#38bdf8";
+        if (clearBtn) clearBtn.style.display = "inline-flex";
+      } else {
+        countSpan.textContent = count + " files selected";
+        countSpan.style.color = "#38bdf8";
+        if (clearBtn) clearBtn.style.display = "inline-flex";
+      }
+    };
+
+    const addFilesToUploadQueue = (incomingFiles) => {
+      if (!filesInput || !incomingFiles || !incomingFiles.length) return;
+      const dt = new DataTransfer();
+      const seen = new Set();
+      Array.from(filesInput.files || []).forEach((f) => {
+        const key = f.name + ":" + f.size + ":" + f.lastModified;
+        seen.add(key);
+        dt.items.add(f);
+      });
+      Array.from(incomingFiles).forEach((f) => {
+        const key = f.name + ":" + f.size + ":" + f.lastModified;
+        if (!seen.has(key)) {
+          seen.add(key);
+          dt.items.add(f);
         }
       });
+      filesInput.files = dt.files;
+      updateSelectedFilesCount();
+    };
+
+    if (filesInput) {
+      filesInput.addEventListener("change", updateSelectedFilesCount);
     }
+
+    const dropzone = document.getElementById("dga_dev_file_dropzone");
+    if (dropzone && filesInput) {
+      const setActive = (active) => {
+        dropzone.style.borderColor = active ? "#38bdf8" : "#334155";
+        dropzone.style.background = active ? "rgba(56, 189, 248, 0.1)" : "#0b0f19";
+      };
+      ["dragenter", "dragover"].forEach((evt) => {
+        dropzone.addEventListener(evt, (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          setActive(true);
+        });
+      });
+      ["dragleave", "dragend"].forEach((evt) => {
+        dropzone.addEventListener(evt, (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          setActive(false);
+        });
+      });
+      dropzone.addEventListener("drop", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        setActive(false);
+        if (e.dataTransfer?.files?.length) {
+          addFilesToUploadQueue(e.dataTransfer.files);
+        }
+      });
+      dropzone.addEventListener("click", () => filesInput.click());
+    }
+
+    const clearFilesBtn = document.getElementById("dga_dev_file_clear_btn");
+    if (clearFilesBtn && filesInput) {
+      clearFilesBtn.addEventListener("click", () => {
+        filesInput.value = "";
+        updateSelectedFilesCount();
+      });
+    }
+    //=========This code for "Sync and Accumulate Selected or Dropped Upload Files"=========
 
     if (!runQueueBtn) return;
 
@@ -241,6 +308,14 @@ window.DGA_DevStorage = (function () {
       countSpan.style.cssText = "color:#94a3b8; font-size:12px;";
       wrapper.appendChild(countSpan);
 
+      const clearBtn = document.createElement("button");
+      clearBtn.id = "dga_dev_file_clear_btn";
+      clearBtn.type = "button";
+      clearBtn.className = "dga_btn_mini";
+      clearBtn.textContent = "✕ Clear";
+      clearBtn.style.cssText = "display:none; font-size:11px; padding:2px 8px; color:#fca5a5; border-color:#7f1d1d; background:rgba(127,29,29,0.25);";
+      wrapper.appendChild(clearBtn);
+
       const subfolderWrap = document.createElement("div");
       subfolderWrap.style.cssText = "display:flex; align-items:center; gap:6px; margin-left:auto;";
       subfolderWrap.innerHTML =
@@ -250,6 +325,31 @@ window.DGA_DevStorage = (function () {
       wrapper.appendChild(subfolderWrap);
       refreshSubfolderDropdown();
     }
+
+    //=========This code for "3/4 JSON Ticket + 1/4 Drag-and-Drop Upload Zone Layout"=========
+    const ticketInput = document.getElementById("dga_dev_json_ticket_input");
+    if (ticketInput && !document.getElementById("dga_dev_ticket_drop_row")) {
+      const splitRow = document.createElement("div");
+      splitRow.id = "dga_dev_ticket_drop_row";
+      splitRow.style.cssText = "display:grid; grid-template-columns:3fr 1fr; gap:10px; align-items:stretch; width:100%;";
+
+      ticketInput.parentNode.insertBefore(splitRow, ticketInput);
+      ticketInput.style.width = "100%";
+      ticketInput.style.height = "100%";
+      ticketInput.style.boxSizing = "border-box";
+      splitRow.appendChild(ticketInput);
+
+      const dropzone = document.createElement("div");
+      dropzone.id = "dga_dev_file_dropzone";
+      dropzone.title = "Drag & drop files here or click to browse";
+      dropzone.style.cssText = "display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; padding:12px; border:2px dashed #334155; border-radius:8px; background:#0b0f19; color:#94a3b8; text-align:center; cursor:pointer; user-select:none; transition:border-color 150ms ease, background 150ms ease; min-height:110px;";
+      dropzone.innerHTML =
+        '<span style="font-size:24px; line-height:1;">📥</span>' +
+        '<strong style="font-size:12px; color:#cbd5e1;">Drop Files Here</strong>' +
+        '<span style="font-size:11px; color:#64748b;">or click to browse</span>';
+      splitRow.appendChild(dropzone);
+    }
+    //=========This code for "3/4 JSON Ticket + 1/4 Drag-and-Drop Upload Zone Layout"=========
   }
 
   function getDefaultSubfolders() {
